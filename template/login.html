@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 购物系统</title>
+    <link rel="icon" href="/static/favicon.ico" type="image/x-icon">
+    <!-- 引入滑块验证码组件 -->
+    <script src="/static/js/captcha.js"></script>
+    <!-- 主题系统 -->
+    <script src="/static/js/theme.js"></script>
+    <!-- 动态背景 -->
+    <script src="/static/js/background.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            width: 400px;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e1e1;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c33;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .success-message {
+            background: #efe;
+            color: #3a3;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .link {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+        }
+
+        .link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .link a:hover {
+            text-decoration: underline;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+            padding-left: 5px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>用户登录</h2>
+
+    <div id="messageContainer"></div>
+
+    <form id="loginForm">
+        <div class="form-group">
+            <label for="account">账号 / 邮箱</label>
+            <input type="text" id="account" name="account" placeholder="请输入账号或邮箱" required>
+            <span class="hint">可使用账号或邮箱登录</span>
+        </div>
+
+        <div class="form-group">
+            <label for="password">密码</label>
+            <input type="password" id="password" name="password" placeholder="请输入密码" required>
+        </div>
+
+        <button type="submit" id="submitBtn">登 录</button>
+    </form>
+
+    <div class="link">
+        还没有账号？<a href="/register">立即注册</a>
+    </div>
+</div>
+
+<script>
+    // ========== 显示消息 ==========
+    function showError(message) {
+        const container = document.getElementById('messageContainer');
+        container.innerHTML = '<div class="error-message">' + message + '</div>';
+    }
+
+    function showSuccess(message) {
+        const container = document.getElementById('messageContainer');
+        container.innerHTML = '<div class="success-message">' + message + '</div>';
+    }
+
+    function clearMessage() {
+        document.getElementById('messageContainer').innerHTML = '';
+    }
+
+    // ========== 表单验证 ==========
+    function validateForm() {
+        const account = document.getElementById('account').value.trim();
+        const password = document.getElementById('password').value;
+
+        if (!account) {
+            showError('请输入账号或邮箱');
+            return false;
+        }
+
+        if (!password) {
+            showError('请输入密码');
+            return false;
+        }
+
+        if (password.length < 6) {
+            showError('密码长度至少6位');
+            return false;
+        }
+
+        return true;
+    }
+
+    // ========== 核心：登录表单提交（添加滑块验证） ==========
+    document.getElementById('loginForm').addEventListener('submit', function (e) {
+        e.preventDefault();  // 阻止默认提交
+        clearMessage();
+
+        // 第一步：先验证表单
+        if (!validateForm()) {
+            return;
+        }
+
+        // 第二步：表单验证通过，弹出滑块验证码
+        new SliderCaptcha({
+            type: 'login',              // 验证类型：登录
+
+            // 验证成功后的回调
+            onSuccess: function () {
+                // 验证码通过，真正提交登录表单
+                submitLogin();
+            },
+
+            // 验证失败的回调
+            onFail: function () {
+                showError('请完成滑块验证');
+            },
+
+            // 用户关闭验证码的回调
+            onClose: function () {
+                showError('请完成滑块验证后再提交');
+            }
+        });
+    });
+
+    // ========== 实际提交登录的函数 ==========
+    async function submitLogin() {
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.disabled = true;
+        submitBtn.textContent = '登录中...';
+
+        const account = document.getElementById('account').value.trim();
+        const password = document.getElementById('password').value;
+
+        // 判断是邮箱还是账号
+        const isEmail = account.includes('@');
+        const requestBody = {
+            password: password
+        };
+
+        if (isEmail) {
+            requestBody.email = account;
+        } else {
+            requestBody.account = account;
+        }
+
+        try {
+            const response = await fetch('/api/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(requestBody)
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                // 登录成功，跳转到首页
+                showSuccess('登录成功，正在跳转...');
+                // 登录成功，根据后端返回的地址跳转
+                window.location.href = data.redirect || '/';
+            } else {
+                // 登录失败，显示错误
+                showError(data.message || '登录失败');
+                showToast(data.message || '登录失败')
+                submitBtn.disabled = false;
+                submitBtn.textContent = '登 录';
+            }
+        } catch (error) {
+            console.error('登录错误:', error);
+            showError('登录失败，请重试');
+            submitBtn.disabled = false;
+            submitBtn.textContent = '登 录';
+        }
+    }
+
+    // ========== 页面加载时检查是否有注册成功提示 ==========
+    window.addEventListener('load', function () {
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('registered') === 'true') {
+            showSuccess('注册成功，请登录');
+        }
+    });
+</script>
+</body>
+</html>

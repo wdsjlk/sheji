@@ -1,0 +1,1455 @@
+<!-- template/admin.html -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理后台 - 购物系统</title>
+    <link rel="icon" href="/static/favicon.ico" type="image/x-icon">
+    <script src="/static/js/theme.js"></script>
+    <script src="/static/js/background.js"></script>
+    <script src="/static/js/utils.js"></script>
+    <script src="/static/js/chat.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        .review-card {
+            background: var(--bg-card, white);
+        }
+
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: #f0f2f5;
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        .video-placeholder {
+            width: 80px;
+            height: 60px;
+            background: #1a1a2e;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .video-placeholder .video-label {
+            position: absolute;
+            bottom: 2px;
+            right: 4px;
+            font-size: 9px;
+            color: #aaa;
+        }
+
+        /* 左侧菜单 */
+        .sidebar {
+            width: 240px;
+            background: #1a1a2e;
+            color: #ccc;
+            min-height: 100vh;
+            padding: 20px 0;
+            flex-shrink: 0;
+        }
+
+        .sidebar-logo {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid #2a2a4e;
+            margin-bottom: 10px;
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            padding: 14px 24px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-menu li:hover {
+            background: #16213e;
+            color: #fff;
+        }
+
+        .sidebar-menu li.active {
+            background: #16213e;
+            color: #667eea;
+            border-left-color: #667eea;
+        }
+
+        /* 右侧内容 */
+        .main-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .stat-card[onclick]:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .top-bar {
+            background: white;
+            padding: 14px 24px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-bar h3 {
+            font-size: 18px;
+        }
+
+        .top-bar a {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .top-bar a:hover {
+            text-decoration: underline;
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        /* 统计卡片 */
+        .stat-cards {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            flex: 1;
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 1px 6px rgba(0, 0, 0, 0.06);
+            text-align: center;
+        }
+
+        .stat-card .number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-card .label {
+            font-size: 13px;
+            /*color: white;*/
+            margin-top: 4px;
+        }
+
+        /* 审核列表 */
+        .tab-bar {
+            display: flex;
+            gap: 0;
+            margin-bottom: 16px;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 1px 6px rgba(0, 0, 0, 0.06);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .tab-btn.active {
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: #f5f5f5;
+        }
+
+        .review-card {
+            background: white;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 10px;
+            box-shadow: 0 1px 6px rgba(0, 0, 0, 0.06);
+        }
+
+        .review-card .meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            /*color: white;*/
+            margin-bottom: 8px;
+        }
+
+        .review-card .content {
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 8px;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+
+        .review-card .images {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .review-card .images img {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .review-card .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-approve {
+            padding: 5px 16px;
+            background: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .btn-reject {
+            padding: 5px 16px;
+            background: #f44336;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .btn-delete {
+            padding: 5px 16px;
+            background: #888888;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .status-badge {
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+        }
+
+        .status-pending {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .status-approved {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .status-rejected {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .reject-reason {
+            margin-top: 8px;
+            padding: 6px 10px;
+            background: #fff3f3;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #c62828;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .pagination button {
+            padding: 6px 14px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background: white;
+            cursor: pointer;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* 弹窗 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10001;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 12px;
+            width: 420px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            padding: 18px 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .modal-header h3 {
+            font-size: 16px;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            /*color: white;*/
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-body textarea {
+            width: 100%;
+            min-height: 80px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            resize: vertical;
+        }
+
+        .modal-footer {
+            padding: 12px 20px;
+            border-top: 1px solid #eee;
+            text-align: right;
+        }
+
+        .modal-footer button {
+            padding: 8px 24px;
+            background: #f44336;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+    </style>
+</head>
+<body>
+<!-- 左侧菜单 -->
+<div class="sidebar">
+    <div class="sidebar-logo">🛠️ 管理后台</div>
+    <ul class="sidebar-menu">
+        <li class="active" data-page="dashboard">📊 首页概览</li>
+        <li data-page="reviews">💬 评论审核</li>
+        <li data-page="products">📦 商品审核</li>
+        <li data-page="permissions">🔒 权限控制</li>
+        <li data-page="keywords">🏷️ 分类词管理</li>
+        <li data-page="orders">📋 订单管理</li>
+        <li data-page="messages">💬 消息管理</li>
+    </ul>
+</div>
+
+<!-- 右侧 -->
+<div class="main-area">
+    <div class="top-bar">
+        <h3 id="pageTitle">📊 首页概览</h3>
+        <a href="/">← 返回主页</a>
+    </div>
+    <div class="content-area" id="contentArea"></div>
+</div>
+
+<!-- 拒绝弹窗 -->
+<div class="modal-overlay" id="rejectModal" style="display:none;">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>拒绝评论</h3>
+            <button class="modal-close" onclick="document.getElementById('rejectModal').style.display='none'">✕</button>
+        </div>
+        <div class="modal-body">
+            <textarea id="rejectReason" placeholder="请输入拒绝原因..."></textarea>
+        </div>
+        <div class="modal-footer">
+            <button onclick="confirmReject()">确认拒绝</button>
+        </div>
+    </div>
+</div>
+
+<!-- 颜色选择器弹窗 -->
+<div class="modal-overlay" id="colorPickerModal" style="display:none;">
+    <div class="modal" style="width:380px;">
+        <div class="modal-header">
+            <h3>🎨 设置颜色</h3>
+            <button class="modal-close" onclick="document.getElementById('colorPickerModal').style.display='none'">✕
+            </button>
+        </div>
+        <div class="modal-body" style="text-align:center;">
+            <!-- 色调选择 -->
+            <div style="margin-bottom:15px;">
+                <label style="font-size:13px;display:block;margin-bottom:4px;">色调</label>
+                <div id="hueSlider"
+                     style="width:100%;height:20px;border-radius:10px;background:linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);position:relative;cursor:pointer;">
+                    <div id="hueThumb"
+                         style="position:absolute;top:-3px;width:14px;height:26px;border:2px solid #fff;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,0.3);pointer-events:none;transform:translateX(-50%);"></div>
+                </div>
+            </div>
+            <!-- 饱和度 -->
+            <div style="margin-bottom:15px;">
+                <label style="font-size:13px;display:block;margin-bottom:4px;">饱和度</label>
+                <div id="satSlider"
+                     style="width:100%;height:20px;border-radius:10px;background:linear-gradient(to right, #888, #ff0000);position:relative;cursor:pointer;">
+                    <div id="satThumb"
+                         style="position:absolute;top:-3px;width:14px;height:26px;border:2px solid #fff;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,0.3);pointer-events:none;transform:translateX(-50%);"></div>
+                </div>
+            </div>
+            <!-- 明度 -->
+            <div style="margin-bottom:15px;">
+                <label style="font-size:13px;display:block;margin-bottom:4px;">明度</label>
+                <div id="lightSlider"
+                     style="width:100%;height:20px;border-radius:10px;background:linear-gradient(to right, #000, #ff0000, #fff);position:relative;cursor:pointer;">
+                    <div id="lightThumb"
+                         style="position:absolute;top:-3px;width:14px;height:26px;border:2px solid #fff;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,0.3);pointer-events:none;transform:translateX(-50%);"></div>
+                </div>
+            </div>
+            <!-- 预览 -->
+            <!-- 预览 -->
+            <div id="colorPreview"
+                 style="width:80px;height:80px;border-radius:8px;margin:10px auto;border:2px solid #ddd;"></div>
+            <div style="font-size:16px;font-weight:bold;margin-bottom:10px;">
+                <input id="colorHexInput" value="#ff0000"
+                       style="width:120px;text-align:center;border:1px solid #ddd;border-radius:4px;padding:4px 8px;font-size:14px;font-family:monospace;"
+                       oninput="onHexInput(this.value)">
+            </div>
+            <button class="btn-approve" onclick="saveColor()" style="width:100%;">保存</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentPage = 'dashboard';
+    let reviewStatus = 'pending';
+    let reviewPageNum = 1;
+    let rejectId = null;
+
+    let colorPickerId = null;
+    let currentHue = 0;
+    let currentSat = 100;
+    let currentLight = 50;
+
+    function onHexInput(value) {
+        if (/^#[0-9a-fA-F]{6}$/.test(value)) {
+            const hsl = hexToHsl(value);
+            currentHue = hsl.h;
+            currentSat = hsl.s;
+            currentLight = hsl.l;
+            updateColorSliders();
+            document.getElementById('colorPreview').style.backgroundColor = value;
+        }
+    }
+
+    function showColorPicker(id, currentStyle) {
+        colorPickerId = id;
+
+        // 解析当前颜色
+        if (currentStyle && currentStyle.startsWith('#')) {
+            const hsl = hexToHsl(currentStyle);
+            currentHue = hsl.h;
+            currentSat = hsl.s;
+            currentLight = hsl.l;
+        }
+
+        document.getElementById('colorPickerModal').style.display = 'flex';
+        updateColorSliders();
+        updateColorPreview();
+    }
+
+    function hexToHsl(hex) {
+        let r = parseInt(hex.slice(1, 3), 16) / 255;
+        let g = parseInt(hex.slice(3, 5), 16) / 255;
+        let b = parseInt(hex.slice(5, 7), 16) / 255;
+        let max = Math.max(r, g, b), min = Math.min(r, g, b);
+        let h, s, l = (max + min) / 2;
+        if (max === min) {
+            h = s = 0;
+        } else {
+            let d = max - min;
+            s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+            switch (max) {
+                case r:
+                    h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+                    break;
+                case g:
+                    h = ((b - r) / d + 2) / 6;
+                    break;
+                case b:
+                    h = ((r - g) / d + 4) / 6;
+                    break;
+            }
+        }
+        return {h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100)};
+    }
+
+    function updateColorSliders() {
+        document.getElementById('hueThumb').style.left = (currentHue / 360 * 100) + '%';
+        document.getElementById('satThumb').style.left = currentSat + '%';
+        document.getElementById('lightThumb').style.left = currentLight + '%';
+    }
+
+    function updateColorPreview() {
+        const hex = hslToHex(currentHue, currentSat, currentLight);
+        document.getElementById('colorPreview').style.backgroundColor = hex;
+        document.getElementById('colorHexInput').value = hex;
+
+        // 更新滑块背景
+        const midColor = hslToHex(currentHue, 100, 50);
+        document.getElementById('satSlider').style.background = `linear-gradient(to right, #888, ${midColor})`;
+        document.getElementById('lightSlider').style.background = `linear-gradient(to right, #000, ${midColor}, #fff)`;
+    }
+
+    function hslToHex(h, s, l) {
+        s /= 100;
+        l /= 100;
+        const a = s * Math.min(l, 1 - l);
+        const f = n => {
+            const k = (n + h / 30) % 12;
+            return Math.round((l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1)) * 255);
+        };
+        return '#' + [f(0), f(8), f(4)].map(x => x.toString(16).padStart(2, '0')).join('');
+    }
+
+    // 滑块事件
+    ['hueSlider', 'satSlider', 'lightSlider'].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('click', function (e) {
+            const rect = el.getBoundingClientRect();
+            const pct = (e.clientX - rect.left) / rect.width * 100;
+            if (id === 'hueSlider') currentHue = Math.round(pct / 100 * 360);
+            else if (id === 'satSlider') currentSat = Math.round(pct);
+            else currentLight = Math.round(pct);
+            updateColorSliders();
+            updateColorPreview();
+        });
+    });
+
+    async function saveColor() {
+        const hex = hslToHex(currentHue, currentSat, currentLight);
+        await fetch(`/admin/api/keyword/${colorPickerId}/style`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({color_style: hex})
+        });
+        document.getElementById('colorPickerModal').style.display = 'none';
+        loadActiveKeywords();
+        loadKeywordList(1);
+    }
+
+    const pageTitles = {
+        dashboard: '📊 首页概览',
+        reviews: '💬 评论审核',
+        products: '📦 商品审核',
+        permissions: '🔒 权限控制',
+        keywords: '🏷️ 分类词管理',
+        orders: '📋 订单管理',
+    };
+
+    // 菜单切换
+    document.querySelectorAll('.sidebar-menu li').forEach(li => {
+        li.addEventListener('click', () => {
+            document.querySelectorAll('.sidebar-menu li').forEach(l => l.classList.remove('active'));
+            li.classList.add('active');
+            currentPage = li.getAttribute('data-page');
+            document.getElementById('pageTitle').textContent = pageTitles[currentPage];
+            renderPage();
+        });
+    });
+
+    function renderPage() {
+        const area = document.getElementById('contentArea');
+        switch (currentPage) {
+            case 'dashboard':
+                renderDashboard(area);
+                break;
+            case 'reviews':
+                renderReviewPanel(area);
+                break;
+            case 'products':
+                renderProductPanel(area);
+                break;
+            case 'permissions':
+                area.innerHTML = `
+        <div style="background:white;border-radius:12px;padding:16px;box-shadow:0 1px 6px rgba(0,0,0,0.06);">
+            <h4 style="margin-bottom:12px;">🔒 权限管理</h4>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:flex-end;">
+                <div><label style="font-size:11px;">ID</label><input id="filterId" placeholder="ID" style="width:60px;padding:4px;border:1px solid #ddd;border-radius:4px;"></div>
+                <div><label style="font-size:11px;">昵称</label><input id="filterNickname" placeholder="昵称" style="width:80px;padding:4px;border:1px solid #ddd;border-radius:4px;"></div>
+                <div><label style="font-size:11px;">账号</label><input id="filterAccount" placeholder="账号" style="width:80px;padding:4px;border:1px solid #ddd;border-radius:4px;"></div>
+                <div><label style="font-size:11px;">邮箱</label><input id="filterEmail" placeholder="邮箱" style="width:100px;padding:4px;border:1px solid #ddd;border-radius:4px;"></div>
+                <div><label style="font-size:11px;">开始日期</label><input id="filterStartDate" type="date" style="width:100px;padding:4px;border:1px solid #ddd;border-radius:4px;"></div>
+                <div><label style="font-size:11px;">结束日期</label><input id="filterEndDate" type="date" style="width:100px;padding:4px;border:1px solid #ddd;border-radius:4px;"></div>
+                <button onclick="loadUserList(1)" style="padding:6px 16px;background:#667eea;color:#fff;border:none;border-radius:6px;cursor:pointer;">筛选</button>
+            </div>
+            <div id="userTable"></div>
+            <div class="pagination" id="userPagination"></div>
+        </div>`;
+                loadUserList(1);
+                break;
+            case 'orders':
+                renderOrderPanel(area);
+                break;
+            case 'keywords':
+                renderKeywordPanel(area);
+                break;
+            case 'messages':
+                area.innerHTML = '<div class="content-title" style="color:var(--text-primary,#333);">💬 管理员消息</div><div id="adminMessageList"></div>';
+                fetch('/admin/api/chat/sessions').then(r => r.json()).then(d => {
+                    const c = document.getElementById('adminMessageList');
+                    if (!c) return;
+                    if (!d.success || !d.data.length) {
+                        c.innerHTML = '<p style="color: var(--text-secondary, #666);;text-align:center;padding:40px;">暂无消息</p>';
+                        return;
+                    }
+                    c.innerHTML = d.data.map(s => {
+                        const otherName = s.other_user_name || ('用户' + s.other_user_id);
+                        return `<div onclick="openAdminChat(${s.other_user_id})" style="padding:12px;border-bottom:1px solid #eee;cursor:pointer;display:flex;gap:12px;">
+                <div style="width:40px;height:40px;border-radius:50%;background:#667eea;color:var(--text-primary,#666);display:flex;align-items:center;justify-content:center;">${esc(otherName).charAt(0)}</div>
+                <div style="flex:1;"><div style="font-weight:bold;color:var(--text-primary,#333);">${esc(otherName)}</div><div style="font-size:12px;color:var(--text-primary,#333);">${esc(s.last_msg || '')}</div></div>
+            </div>`;
+                    }).join('');
+                });
+                break;
+        }
+    }
+
+    function openExistingChat(sessionId) {
+        // 直接用sessionId加载，不创建新会话
+        window.chatWidget.activeSession = {id: sessionId};
+        window.chatWidget.loadMessages(sessionId, false);
+        window.chatWidget.showChatWindow({id: sessionId}, '管理员消息');
+    }
+
+    let userPage = 1, userSortBy = 'id', userSortDir = 'asc';
+
+    async function loadUserList(page) {
+        let url = `/admin/api/users?page=${page}&sort_by=${userSortBy}&sort_dir=${userSortDir}`;
+        const nickname = document.getElementById('filterNickname')?.value || '';
+        const account = document.getElementById('filterAccount')?.value || '';
+        const email = document.getElementById('filterEmail')?.value || '';
+        const id = document.getElementById('filterId')?.value || '';
+        const startDate = document.getElementById('filterStartDate')?.value || '';
+        const endDate = document.getElementById('filterEndDate')?.value || '';
+        if (nickname) url += '&nickname=' + encodeURIComponent(nickname);
+        if (account) url += '&account=' + encodeURIComponent(account);
+        if (email) url += '&email=' + encodeURIComponent(email);
+        if (id) url += '&id=' + id;
+        if (startDate) url += '&start_date=' + startDate;
+        if (endDate) url += '&end_date=' + endDate;
+
+        const res = await fetch(url), data = await res.json();
+        if (!data.success) return;
+
+        const table = document.getElementById('userTable');
+        table.innerHTML = `
+        <table style="width:100%;border-collapse:collapse;font-size:13px;">
+            <thead>
+                <tr style="border-bottom:2px solid #eee;">
+                    <th style="padding:8px;cursor:pointer;" onclick="sortBy('id')">ID ↕</th>
+                    <th style="padding:8px;cursor:pointer;" onclick="sortBy('nickname')">昵称 ↕</th>
+                    <th style="padding:8px;cursor:pointer;" onclick="sortBy('account')">账号 ↕</th>
+                    <th style="padding:8px;cursor:pointer;" onclick="sortBy('email')">邮箱 ↕</th>
+                    <th style="padding:8px;cursor:pointer;" onclick="sortBy('created_at')">注册时间 ↕</th>
+                    <th style="padding:8px;">操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${data.data.map(u => `
+                    <tr style="border-bottom:1px solid #f0f0f0;">
+                        <td style="padding:8px;">${u.id}</td>
+                        <td style="padding:8px;">${esc(u.nickname)}</td>
+                        <td style="padding:8px;">${esc(u.account)}</td>
+                        <td style="padding:8px;">${esc(u.email)}</td>
+                        <td style="padding:8px;">${u.created_at}</td>
+                        <td style="padding:8px;display:flex;gap:4px;flex-wrap:wrap;">
+                            <button onclick="toggleUser(${u.id},'is_muted')" style="padding:4px 10px;border:none;border-radius:4px;cursor:pointer;background:${u.is_muted ? '#ffebee' : '#e8f5e9'};color:${u.is_muted ? '#c62828' : '#2e7d32'};">${u.is_muted ? '已禁言' : '未禁言'}</button>
+                            <button onclick="toggleUser(${u.id},'is_ban_buy')" style="padding:4px 10px;border:none;border-radius:4px;cursor:pointer;background:${u.is_ban_buy ? '#ffebee' : '#e8f5e9'};color:${u.is_ban_buy ? '#c62828' : '#2e7d32'};">${u.is_ban_buy ? '禁止购买' : '可购买'}</button>
+                            <button onclick="toggleUser(${u.id},'is_ban_sell')" style="padding:4px 10px;border:none;border-radius:4px;cursor:pointer;background:${u.is_ban_sell ? '#ffebee' : '#e8f5e9'};color:${u.is_ban_sell ? '#c62828' : '#2e7d32'};">${u.is_ban_sell ? '禁止卖东西' : '可卖东西'}</button>
+                            <button onclick="toggleUser(${u.id},'is_frozen')" style="padding:4px 10px;border:none;border-radius:4px;cursor:pointer;background:${u.is_frozen ? '#ffebee' : '#e8f5e9'};color:${u.is_frozen ? '#c62828' : '#2e7d32'};">${u.is_frozen ? '已冻结' : '正常'}</button>
+                            <button onclick="toggleUser(${u.id},'role')" style="padding:4px 10px;border:none;border-radius:4px;cursor:pointer;background:${u.role === 'admin' ? '#ffebee' : '#e8f5e9'};color:${u.role === 'admin' ? '#c62828' : '#2e7d32'};">${u.role === 'admin' ? '管理员' : '设为管理员'}</button>
+                        </td>
+                    </tr>
+                `).join('')}
+            </tbody>
+        </table>`;
+
+        const pag = document.getElementById('userPagination');
+        pag.innerHTML = data.total_pages > 1 ? `...` : '';
+
+        // 绑定筛选事件
+        // ['filterNickname', 'filterAccount', 'filterEmail', 'filterId'].forEach(id => {
+        //     document.getElementById(id)?.addEventListener('input', () => loadUserList(1));
+        // });
+        // ['filterStartDate', 'filterEndDate'].forEach(id => {
+        //     document.getElementById(id)?.addEventListener('change', () => loadUserList(1));
+        // });
+    }
+
+    function sortBy(field) {
+        if (userSortBy === field) {
+            userSortDir = userSortDir === 'asc' ? 'desc' : 'asc';
+        } else {
+            userSortBy = field;
+            userSortDir = 'asc';
+        }
+        loadUserList(userPage);
+    }
+
+    async function toggleUser(id, field) {
+        const names = {is_muted: '禁言', is_ban_buy: '禁止购买', is_ban_sell: '禁止卖东西', is_frozen: '冻结'};
+        if (!confirm(`确认切换${names[field]}状态？`)) return;
+        const res = await fetch(`/admin/api/user/${id}/toggle?field=${field}`, {method: 'POST'});
+        const data = await res.json();
+        if (data.success) {
+            showToast('操作成功');
+            loadUserList(userPage);
+        }
+    }
+
+    function showToast(msg) {
+        const t = document.createElement('div');
+        t.textContent = msg;
+        t.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.8);color:#fff;padding:10px 24px;border-radius:20px;font-size:14px;z-index:99999;opacity:0;transition:opacity 0.3s;';
+        document.body.appendChild(t);
+        requestAnimationFrame(() => {
+            t.style.opacity = '1';
+        });
+        setTimeout(() => {
+            t.style.opacity = '0';
+            setTimeout(() => t.remove(), 300);
+        }, 1500);
+    }
+
+    // 管理员后台专用打开聊天
+    function openAdminChat(targetUserId) {
+        if (!window.chatWidget) return;
+        fetch('/api/chat/session', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({target_user_id: targetUserId, product_uid: '', as_admin: true})
+        }).then(r => r.json()).then(data => {
+            if (!data.success) return;
+            window.chatWidget.activeSession = data.session;
+            window.chatWidget.isAdminChat = true;
+            window.chatWidget.showChatWindow(data.session, data.other_name || '用户');
+            window.chatWidget.loadMessages(data.session.id, false);
+        });
+    }
+
+
+    function renderKeywordPanel(area) {
+        area.innerHTML = `
+        <div style="display:flex;gap:20px;flex-wrap:wrap;">
+            <div style="flex:1;min-width:300px;">
+                <div style="background:white;border-radius:12px;padding:16px;box-shadow:0 1px 6px rgba(0,0,0,0.06);">
+                    <h4 style="margin-bottom:12px;">📌 已启用分类词（拖拽排序）</h4>
+                    <div id="activeKeywords" style="min-height:60px;display:flex;flex-wrap:wrap;gap:6px;"></div>
+                    <button class="btn-approve" onclick="saveKeywordOrder()" style="margin-top:10px;width:100%;">💾 保存排序</button>
+                </div>
+            </div>
+<!--            <div style="width:280px;">-->
+<!--                <div style="background:white;border-radius:12px;padding:16px;box-shadow:0 1px 6px rgba(0,0,0,0.06);margin-bottom:12px;">-->
+<!--                    <h4 style="margin-bottom:10px;">➕ 添加分类词</h4>-->
+<!--                    <input id="newKeyword" placeholder="分类词" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;margin-bottom:8px;">-->
+<!--                    <button class="btn-approve" onclick="addKeyword()" style="width:100%;">添加</button>-->
+<!--                </div>-->
+<!--            </div>-->
+        </div>
+        <div style="background:white;border-radius:12px;padding:16px;margin-top:16px;box-shadow:0 1px 6px rgba(0,0,0,0.06);">
+            <h4 style="margin-bottom:12px;">📋 所有分类词</h4>
+            <div id="keywordTable"></div>
+            <div class="pagination" id="keywordPagination"></div>
+        </div>
+    `;
+
+        // 延迟加载，等DOM渲染完成
+        setTimeout(() => {
+            loadActiveKeywords();
+            loadKeywordList(1);
+        }, 50);
+    }
+
+    // 颜色样式映射
+    const colorStyles = {
+        'default': {bg: '#667eea', color: '#fff'},
+        'blue': {bg: '#e3f2fd', color: '#1565c0', label: '蓝'},
+        'green': {bg: '#e8f5e9', color: '#2e7d32', label: '绿'},
+        'orange': {bg: '#fff3e0', color: '#e65100', label: '橙'},
+        'pink': {bg: '#fce4ec', color: '#c62828', label: '粉'},
+        'gray': {bg: '#f5f5f5', color: '#424242', label: '灰'},
+        'border-purple': {bg: '#fff', color: '#5c6bc0', border: '1px solid #5c6bc0', label: '边框紫'},
+        'border-blue': {bg: '#fff', color: '#1565c0', border: '1px solid #1565c0', label: '边框蓝'},
+
+    };
+
+
+    async function loadActiveKeywords() {
+        const res = await fetch('/admin/api/active-keywords');
+        const data = await res.json();
+        if (data.success) {
+            const container = document.getElementById('activeKeywords');
+            container.innerHTML = data.data.map(k => {
+                const s = colorStyles[k.color_style] || colorStyles['default'];
+                return `<span draggable="true" data-id="${k.id}" data-sort="${k.sort_order}"
+        style="padding:8px 14px;border-radius:8px;cursor:grab;font-size:14px;
+        background:${s.bg};color:${s.color};${s.border || ''};user-select:none;
+        height:fit-content;display:inline-flex;align-items:center;">
+        ${esc(k.keyword)}
+        <span onclick="event.stopPropagation();removeKeyword(${k.id})" style="margin-left:6px;cursor:pointer;opacity:0.6;">✕</span>
+    </span>`;
+            }).join('');
+
+            // 拖拽排序
+            enableDragSort();
+        }
+    }
+
+    let productStatus = 'pending';
+    let productPageNum = 1;
+
+    function renderProductPanel(area) {
+        area.innerHTML = `
+        <div class="tab-bar">
+            <button class="tab-btn ${productStatus === 'pending' ? 'active' : ''}" data-status="pending">⏳ 待审核</button>
+            <button class="tab-btn ${productStatus === 'approved' ? 'active' : ''}" data-status="approved">✅ 已通过</button>
+            <button class="tab-btn ${productStatus === 'rejected' ? 'active' : ''}" data-status="rejected">❌ 已拒绝</button>
+        </div>
+        <div id="productList"></div>
+        <div class="pagination" id="productPagination"></div>
+
+        <div class="modal-overlay" id="productRejectModal" style="display:none;">
+            <div class="modal">
+                <div class="modal-header">
+                    <h3>拒绝商品</h3>
+                    <button class="modal-close" onclick="document.getElementById('productRejectModal').style.display='none'">✕</button>
+                </div>
+                <div class="modal-body">
+                    <textarea id="productRejectReason" placeholder="请输入拒绝原因..."></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button onclick="confirmRejectProduct()">确认拒绝</button>
+                </div>
+            </div>
+        </div>
+    `;
+
+        area.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                productStatus = btn.getAttribute('data-status');
+                productPageNum = 1;
+                renderProductPanel(area);
+            });
+        });
+
+        loadProductList();
+    }
+
+    async function loadProductList() {
+        const res = await fetch(`/admin/api/products?page=${productPageNum}&status=${productStatus}`);
+        const data = await res.json();
+        if (data.success) {
+            const container = document.getElementById('productList');
+            if (!data.data.length) {
+                container.innerHTML = '<p style="text-align:center;padding:40px;color:black;">暂无数据</p>';
+            } else {
+                container.innerHTML = data.data.map(p => `
+                <div class="review-card">
+                    <div style="display:flex;gap:15px;">
+                        <div style="width:80px;height:80px;border-radius:8px;background:#f0f0f0;flex-shrink:0;
+                            background-image:url('${p.image || ''}');background-size:cover;background-position:center;"></div>
+                        <div style="flex:1;">
+                            <div style="font-weight:bold;margin-bottom:4px;">${esc(p.name)}</div>
+                            <div style="font-size:13px;color:black;margin-bottom:4px;">
+                                ¥${p.price} | ${p.pingtai} | 库存:${p.stock} | ${esc(p.shop)}
+                            </div>
+                            <div style="font-size:12px;color:black;margin-bottom:4px;">
+                                分类: ${p.categories?.join('、') || '无'} | ${p.created_at}
+                            </div>
+                            ${p.description ? `<div style="font-size:12px;color:#666;max-height:40px;overflow:hidden;">${esc(p.description)}</div>` : ''}
+                            ${p.reject_reason ? `<div class="reject-reason">📝 ${esc(p.reject_reason)}</div>` : ''}
+                        </div>
+                    </div>
+                    <div class="actions" style="margin-top:10px;">
+                        ${p.status === 'pending' ? `
+                            <button class="btn-approve" onclick="approveProduct(${p.id})">通过</button>
+                            <button class="btn-reject" onclick="showProductReject(${p.id})">拒绝</button>
+                        ` : ''}
+                        <button class="btn-delete" onclick="deleteProductAdmin('${p.uid}')">删除</button>
+                        <button onclick="viewAuditProduct(${p.id})" style="padding:5px 16px;border:1px solid #667eea;background:white;color:#667eea;border-radius:6px;cursor:pointer;">查看</button>
+                    </div>
+                </div>
+            `).join('');
+            }
+
+            const pag = document.getElementById('productPagination');
+            pag.innerHTML = data.total_pages > 1 ? `
+            <button ${productPageNum <= 1 ? 'disabled' : ''} onclick="productPageNum--;loadProductList();">上一页</button>
+            <span style="padding:6px 12px;">${productPageNum}/${data.total_pages}</span>
+            <button ${productPageNum >= data.total_pages ? 'disabled' : ''} onclick="productPageNum++;loadProductList();">下一页</button>
+        ` : '';
+        }
+    }
+
+    async function viewAuditProduct(id) {
+        const res = await fetch(`/admin/api/product/${id}`);
+        const data = await res.json();
+        if (!data.success) return;
+        const p = data.data;
+
+        const o = document.createElement('div');
+        o.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:flex;justify-content:center;align-items:center;z-index:10001;';
+        o.innerHTML = `
+        <div style="background:var(--bg-card,white);border-radius:16px;padding:30px;width:600px;max-height:85vh;overflow-y:auto;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:20px;">
+                <h3>📋 商品详情</h3>
+                <button onclick="this.closest('div[style*=fixed]').remove()" style="background:none;border:none;font-size:24px;cursor:pointer;">✕</button>
+            </div>
+            <div style="margin-bottom:15px;"><label>商品名称</label><input value="${esc(p.name)}" disabled style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;background:#f5f5f5;"></div>
+            <div style="margin-bottom:15px;"><label>价格</label><input value="¥${p.price}" disabled style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;background:#f5f5f5;"></div>
+            <div style="margin-bottom:15px;"><label>平台类型</label><input value="${esc(p.pingtai)}" disabled style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;background:#f5f5f5;"></div>
+            ${p.pingtai === '自营' ? `<div style="margin-bottom:15px;"><label>库存</label><input value="${p.stock}" disabled style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;background:#f5f5f5;"></div>` : `<div style="margin-bottom:15px;"><label>商品链接</label><input value="${esc(p.url || '')}" disabled style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;background:#f5f5f5;"></div>`}
+            <div style="margin-bottom:15px;"><label>分类</label><div style="display:flex;flex-wrap:wrap;gap:6px;">${(p.categories || []).map(c => `<span style="padding:4px 10px;background:#e8eaf6;color:#5c6bc0;border-radius:12px;font-size:12px;">${esc(c)}</span>`).join('')}</div></div>
+            <div style="margin-bottom:15px;"><label>描述</label><textarea disabled style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;background:#f5f5f5;min-height:80px;">${esc(p.description || '')}</textarea></div>
+            ${p.images && p.images.length > 0 ? `
+    <div style="margin-bottom:15px;">
+        <label>商品图片</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${p.images.map(img => `<img src="${img}" style="width:80px;height:80px;object-fit:cover;border-radius:6px;cursor:pointer;" onclick="window.open('${img}','_blank')">`).join('')}
+        </div>
+    </div>
+` : ''}
+            <div style="margin-bottom:15px;"><label>状态</label><input value="${p.status === 'pending' ? '审核中' : p.status === 'approved' ? '已通过' : '已拒绝'}" disabled style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;background:#f5f5f5;"></div>
+            ${p.reject_reason ? `<div style="margin-bottom:15px;padding:8px;background:#ffebee;color:#c62828;border-radius:6px;">❌ ${esc(p.reject_reason)}</div>` : ''}
+        </div>`;
+        document.body.appendChild(o);
+    }
+
+    async function approveProduct(uid) {
+        await fetch(`/admin/api/product/${uid}/approve`, {method: 'POST'});
+        loadProductList();
+    }
+
+    let rejectProductUid = null;
+
+    function showProductReject(uid) {
+        rejectProductUid = uid;
+        document.getElementById('productRejectModal').style.display = 'flex';
+        document.getElementById('productRejectReason').value = '';
+    }
+
+    async function confirmRejectProduct() {
+        const reason = document.getElementById('productRejectReason').value.trim();
+        if (!reason) return alert('请输入原因');
+        await fetch(`/admin/api/product/${rejectProductUid}/reject`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({reason})
+        });
+        document.getElementById('productRejectModal').style.display = 'none';
+        loadProductList();
+    }
+
+    let deleteProductUid = null;
+
+    function deleteProductAdmin(uid) {
+        deleteProductUid = uid;
+        document.getElementById('productRejectModal').style.display = 'flex';
+        document.getElementById('productRejectReason').value = '';
+        document.getElementById('productRejectModal').querySelector('h3').textContent = '删除商品';
+        document.getElementById('productRejectModal').querySelector('.modal-footer button').textContent = '确认删除';
+        document.getElementById('productRejectModal').querySelector('.modal-footer button').onclick = confirmDeleteProduct;
+    }
+
+    async function confirmDeleteProduct() {
+        const reason = document.getElementById('productRejectReason').value.trim();
+        if (!reason) return alert('请输入删除原因');
+
+        await fetch(`/admin/api/product/${deleteProductUid}`, {
+            method: 'DELETE',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({reason})
+        });
+        document.getElementById('productRejectModal').style.display = 'none';
+        document.getElementById('productRejectModal').querySelector('h3').textContent = '拒绝商品';
+        document.getElementById('productRejectModal').querySelector('.modal-footer button').textContent = '确认拒绝';
+        document.getElementById('productRejectModal').querySelector('.modal-footer button').onclick = confirmRejectProduct;
+        loadProductList();
+    }
+
+    function enableDragSort() {
+        const container = document.getElementById('activeKeywords');
+        let dragged = null;
+
+        container.querySelectorAll('[draggable]').forEach(el => {
+            el.addEventListener('dragstart', e => {
+                dragged = e.target;
+                e.target.style.opacity = '0.5';
+            });
+            el.addEventListener('dragend', e => {
+                e.target.style.opacity = '1';
+                dragged = null;
+            });
+            el.addEventListener('dragover', e => e.preventDefault());
+            el.addEventListener('drop', e => {
+                e.preventDefault();
+                if (dragged && e.target !== dragged) {
+                    const items = [...container.querySelectorAll('[draggable]')];
+                    const fromIdx = items.indexOf(dragged);
+                    const toIdx = items.indexOf(e.target);
+                    if (fromIdx < toIdx) {
+                        container.insertBefore(dragged, e.target.nextSibling);
+                    } else {
+                        container.insertBefore(dragged, e.target);
+                    }
+                }
+            });
+        });
+    }
+
+    async function saveKeywordOrder() {
+        const items = [...document.getElementById('activeKeywords').querySelectorAll('[draggable]')];
+        const order = items.map((el, i) => ({id: parseInt(el.getAttribute('data-id')), sort_order: i}));
+        await fetch('/admin/api/keywords/order', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(order)
+        });
+        alert('保存成功');
+    }
+
+    async function addKeyword() {
+        const keyword = document.getElementById('newKeyword').value.trim();
+        if (!keyword) return alert('请输入分类词');
+
+        await fetch('/admin/api/keyword', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({keyword, color_style: 'default'})
+        });
+        document.getElementById('newKeyword').value = '';
+        loadActiveKeywords();
+        loadKeywordList(1);
+    }
+
+    async function removeKeyword(id) {
+        await fetch(`/admin/api/keyword/${id}/remove`, {method: 'POST'});
+        loadActiveKeywords();
+        loadKeywordList(1);
+    }
+
+    async function deleteKeyword(id, keyword) {
+        if (!confirm(`确定要删除分类词"${keyword}"吗？此操作不可恢复。`)) return;
+        await fetch(`/admin/api/keyword/${id}/delete`, {method: 'DELETE'});
+        loadActiveKeywords();
+        loadKeywordList(1);
+    }
+
+    async function loadKeywordList(page, sortBy = '', sortDir = 'desc') {
+        let url = `/admin/api/keywords?page=${page}`;
+        if (sortBy) url += `&sort_by=${sortBy}&sort_dir=${sortDir}`;
+
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.success) {
+            const table = document.getElementById('keywordTable');
+            const getSortArrow = (field) => {
+                if (sortBy !== field) return ' ↕';
+                return sortDir === 'desc' ? ' ↓' : ' ↑';
+            };
+
+            table.innerHTML = `
+            <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                <thead><tr style="border-bottom:2px solid #eee;background:var(--bg-card,white);color:var(--text-primary,#333);">
+                    <th style="padding:8px;text-align:left;">分类词</th>
+                    <th style="padding:8px;cursor:pointer;" onclick="loadKeywordList(${page},'total_count','${sortBy === 'total_count' && sortDir === 'desc' ? 'asc' : 'desc'}')">总次数${getSortArrow('total_count')}</th>
+                    <th style="padding:8px;cursor:pointer;" onclick="loadKeywordList(${page},'today_count','${sortBy === 'today_count' && sortDir === 'desc' ? 'asc' : 'desc'}')">今日${getSortArrow('today_count')}</th>
+                    <th style="padding:8px;cursor:pointer;" onclick="loadKeywordList(${page},'month_count','${sortBy === 'month_count' && sortDir === 'desc' ? 'asc' : 'desc'}')">本月${getSortArrow('month_count')}</th>
+                    <th style="padding:8px;">状态</th>
+                    <th style="padding:8px;">操作</th>
+                </tr></thead>
+                <tbody>${data.data.map(k => `
+                    <tr style="border-bottom:1px solid #f0f0f0;">
+                        <td style="padding:8px;">${esc(k.keyword)}</td>
+                        <td style="padding:8px;text-align:center;">${k.total_count} <span onclick="resetCount(${k.id},'total')" style="cursor:pointer;margin-left:4px;font-size:10px;color:#ccc;">🔄</span></td>
+                        <td style="padding:8px;text-align:center;">${k.today_count} <span onclick="resetCount(${k.id},'today')" style="cursor:pointer;margin-left:4px;font-size:10px;color:#ccc;">🔄</span></td>
+                        <td style="padding:8px;text-align:center;">${k.month_count} <span onclick="resetCount(${k.id},'month')" style="cursor:pointer;margin-left:4px;font-size:10px;color:#ccc;">🔄</span></td>
+                        <td style="padding:8px;text-align:center;">${k.is_active ? '✅ 已启用' : '未启用'}</td>
+                        <td style="padding:8px;text-align:center;">
+                            ${k.is_active ?
+                `<button class="btn-reject" onclick="removeKeyword(${k.id})" style="padding:3px 8px;">取消</button>` :
+                `<button class="btn-approve" onclick="addKeywordById(${k.id})" style="padding:3px 8px;">启用</button>`
+            }
+                            <button onclick="showColorPicker(${k.id},'${esc(k.color_style || '')}')" style="padding:3px 8px;margin-left:4px;background:#667eea;color:#fff;border:none;border-radius:4px;cursor:pointer;">🎨</button>
+                            <button onclick="deleteKeyword(${k.id},'${esc(k.keyword)}')" style="padding:3px 8px;margin-left:4px;background:red;color:#fff;border:none;border-radius:4px;cursor:pointer;">删除</button>
+                        </td>
+                    </tr>
+                `).join('')}</tbody>
+            </table>
+        `;
+
+            const pag = document.getElementById('keywordPagination');
+            if (pag) {
+                pag.innerHTML = data.total_pages > 1 ? `
+                <button ${page <= 1 ? 'disabled' : ''} onclick="loadKeywordList(${page - 1},'${sortBy}','${sortDir}')">上一页</button>
+                <span style="padding:6px 12px;">${page}/${data.total_pages}</span>
+                <button ${page >= data.total_pages ? 'disabled' : ''} onclick="loadKeywordList(${page + 1},'${sortBy}','${sortDir}')">下一页</button>
+            ` : '';
+            }
+        }
+    }
+
+    async function resetCount(id, type) {
+        await fetch(`/admin/api/keyword/${id}/reset-count?type=${type}`, {method: 'POST'});
+        loadKeywordList(1);
+    }
+
+    async function addKeywordById(id) {
+        console.log('addKeywordById 被调用, id:', id);
+        try {
+            const res = await fetch(`/admin/api/keyword/${id}/enable`, {method: 'POST'});
+            const data = await res.json();
+            console.log('enable 返回:', data);
+            if (data.success) {
+                loadActiveKeywords();
+                loadKeywordList(1);
+            }
+        } catch (e) {
+            console.error('启用失败:', e);
+        }
+    }
+
+    function esc(t) {
+        if (!t) return '';
+        if (typeof t !== 'string') t = String(t);
+        const m = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'};
+        return t.replace(/[&<>"']/g, c => m[c]);
+    }
+
+    async function renderDashboard(area) {
+        const [pendingRes, totalRes, productRes, orderStatsRes] = await Promise.all([
+            fetch('/admin/api/reviews?page=1&status=pending'),
+            fetch('/admin/api/reviews?page=1&status=approved'),
+            fetch('/admin/api/products?page=1&status=pending'),
+            fetch('/admin/api/order-stats')
+        ]);
+        const pendingData = await pendingRes.json();
+        const totalData = await totalRes.json();
+        const productData = await productRes.json();
+        const orderStats = await orderStatsRes.json();
+
+        const stats = orderStats.data || {};
+
+        area.innerHTML = `
+        <div class="stat-cards">
+            <div class="stat-card" onclick="switchToReviews('pending')" style="cursor:pointer;">
+                <div class="number">${pendingData.total || 0}</div>
+                <div class="label">待审核评论</div>
+            </div>
+            <div class="stat-card" onclick="switchToReviews('approved')" style="cursor:pointer;">
+                <div class="number">${totalData.total || 0}</div>
+                <div class="label">已通过评论</div>
+            </div>
+            <div class="stat-card" onclick="document.querySelector('[data-page=products]').click()" style="cursor:pointer;">
+                <div class="number">${productData.total || 0}</div>
+                <div class="label">待审核商品</div>
+            </div>
+            <div class="stat-card" onclick="document.querySelector('[data-page=orders]').click()" style="cursor:pointer;">
+                <div class="number">${stats.total_orders || 0}</div>
+                <div class="label">成交订单</div>
+            </div>
+        </div>
+        <div class="stat-cards" style="margin-top:12px;">
+            <div class="stat-card">
+                <div class="number">¥${(stats.total_amount || 0).toFixed(2)}</div>
+                <div class="label">总交易额</div>
+            </div>
+            <div class="stat-card">
+                <div class="number">${stats.today_orders || 0}单</div>
+                <div class="label">今日订单</div>
+            </div>
+            <div class="stat-card">
+                <div class="number">¥${(stats.today_amount || 0).toFixed(2)}</div>
+                <div class="label">今日交易额</div>
+            </div>
+            <div class="stat-card">
+                <div class="number">${stats.month_orders || 0}单 / ¥${(stats.month_amount || 0).toFixed(0)}</div>
+                <div class="label">本月订单 / 交易额</div>
+            </div>
+        </div>
+    `;
+    }
+
+    let orderStatus = '';
+    let orderPageNum = 1;
+
+    function renderOrderPanel(area) {
+        area.innerHTML = `
+        <div class="tab-bar">
+            <button class="tab-btn ${orderStatus === '' ? 'active' : ''}" data-status="">全部</button>
+            <button class="tab-btn ${orderStatus === 'pending' ? 'active' : ''}" data-status="pending">⏳ 待付款</button>
+            <button class="tab-btn ${orderStatus === 'paid' ? 'active' : ''}" data-status="paid">✅ 已付款</button>
+            <button class="tab-btn ${orderStatus === 'shipped' ? 'active' : ''}" data-status="shipped">📦 已发货</button>
+            <button class="tab-btn ${orderStatus === 'completed' ? 'active' : ''}" data-status="completed">✔️ 已完成</button>
+            <button class="tab-btn ${orderStatus === 'cancelled' ? 'active' : ''}" data-status="cancelled">❌ 已取消</button>
+        </div>
+        <div id="orderList"></div>
+        <div class="pagination" id="orderPagination"></div>
+    `;
+
+        area.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                orderStatus = btn.getAttribute('data-status');
+                orderPageNum = 1;
+                renderOrderPanel(area);
+            });
+        });
+
+        loadOrderList();
+    }
+
+    async function loadOrderList() {
+        let url = `/admin/api/orders?page=${orderPageNum}`;
+        if (orderStatus) url += `&status=${orderStatus}`;
+
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.success) {
+            const container = document.getElementById('orderList');
+            if (!data.data.length) {
+                container.innerHTML = '<p style="text-align:center;padding:40px;color:black;">暂无订单</p>';
+            } else {
+                container.innerHTML = `
+                <table style="width:100%;border-collapse:collapse;font-size:13px;background:var(--bg-card,white);">
+                    <thead><tr style="border-bottom:2px solid #eee;color:var(--text-primary,#333);">
+                        <th style="padding:10px;">订单号</th>
+                        <th style="padding:10px;">商品</th>
+                        <th style="padding:10px;">金额</th>
+                        <th style="padding:10px;">数量</th>
+                        <th style="padding:10px;">状态</th>
+                        <th style="padding:10px;">时间</th>
+                    </tr></thead>
+                    <tbody>${data.data.map(o => {
+                    const statusMap = {
+                        'pending': '⏳ 待付款', 'paid': '✅ 已付款',
+                        'shipped': '📦 已发货', 'completed': '✔️ 已完成', 'cancelled': '❌ 已取消'
+                    };
+                    return `
+                        <tr style="border-bottom:1px solid #f0f0f0;">
+                            <td style="padding:10px;color:var(--text-primary,#333);font-size:12px;">${o.order_no}</td>
+                            <td style="padding:10px;color:var(--text-primary,#333);">${esc(o.product_name)}</td>
+                            <td style="padding:10px;color:var(--text-primary,#333);">¥${o.total_amount.toFixed(2)}</td>
+                            <td style="padding:10px;color:var(--text-primary,#333);">${o.quantity}</td>
+                            <td style="padding:10px;color:var(--text-primary,#333);">${statusMap[o.status] || o.status}</td>
+                            <td style="padding:10px;font-size:12px;color:var(--text-primary,#333);">${o.created_at?.substring(0, 16)}</td>
+                        </tr>`;
+                }).join('')}</tbody>
+                </table>
+            `;
+            }
+
+            const pag = document.getElementById('orderPagination');
+            pag.innerHTML = data.total_pages > 1 ? `
+            <button ${orderPageNum <= 1 ? 'disabled' : ''} onclick="orderPageNum--;loadOrderList();">上一页</button>
+            <span style="padding:6px 12px;">${orderPageNum}/${data.total_pages}</span>
+            <button ${orderPageNum >= data.total_pages ? 'disabled' : ''} onclick="orderPageNum++;loadOrderList();">下一页</button>
+        ` : '';
+        }
+    }
+
+
+    function renderReviewPanel(area) {
+        area.innerHTML = `
+                <div class="tab-bar">
+                    <button class="tab-btn ${reviewStatus === 'pending' ? 'active' : ''}" data-status="pending">⏳ 待审核</button>
+                    <button class="tab-btn ${reviewStatus === 'approved' ? 'active' : ''}" data-status="approved">✅ 已通过</button>
+                    <button class="tab-btn ${reviewStatus === 'rejected' ? 'active' : ''}" data-status="rejected">❌ 已拒绝</button>
+                </div>
+                <div style="background:var(--bg-card,white);border-radius:12px;padding:16px;box-shadow:0 1px 6px rgba(0,0,0,0.06);">
+                    <div id="reviewList"></div>
+                    <div class="pagination" id="reviewPagination"></div>
+                </div>
+            `;
+
+        // 绑定tab事件
+        area.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                reviewStatus = btn.getAttribute('data-status');
+                reviewPageNum = 1;
+                renderReviewPanel(area);
+            });
+        });
+
+        loadReviewList();
+    }
+
+    async function loadReviewList() {
+        const res = await fetch(`/admin/api/reviews?page=${reviewPageNum}&status=${reviewStatus}`);
+        const data = await res.json();
+        if (data.success) {
+            const container = document.getElementById('reviewList');
+            if (!data.data.length) {
+                container.innerHTML = '<p style="text-align:center;padding:40px;color:black;">暂无数据</p>';
+            } else {
+                container.innerHTML = data.data.map(r => `
+                        <div class="review-card">
+                            <div class="meta">
+                                <span><b>${esc(r.nickname)}</b></span>
+                                <span>🕐 ${r.pinglun_time} | 👍 ${r.like_count}</span>
+                                <span class="status-badge status-${r.status}">
+                                    ${r.status === 'pending' ? '待审核' : r.status === 'approved' ? '已通过' : '已拒绝'}
+                                </span>
+                            </div>
+                            <div class="content">${esc(r.pinglun)}</div>
+                            ${r.images && r.images.length ? `<div class="images">${r.images.map(i => {
+                    const isVideo = i.match(/\.(mp4|webm|mov|avi)(\?|$)/i);
+                    if (isVideo) {
+                        return `<div class="video-placeholder" onclick="loadVideo(this, '${i}')">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="white">
+                <circle cx="12" cy="12" r="10" stroke="rgba(255,255,255,0.5)" stroke-width="1" fill="none"/>
+                <polygon points="10,8 15,12 10,16" fill="white"/>
+            </svg>
+            <span class="video-label">视频</span>
+        </div>`;
+                    }
+                    return `<img src="${i}" onclick="window.open('${i}','_blank')">`;
+                }).join('')}</div>` : ''}
+                            ${r.reject_reason ? `<div class="reject-reason">📝 ${esc(r.reject_reason)}</div>` : ''}
+                            <div class="actions">
+                                ${r.status === 'pending' ? `
+                                    <button class="btn-approve" onclick="approveReview(${r.id})">✅ 通过</button>
+                                    <button class="btn-reject" onclick="showReject(${r.id})">❌ 拒绝</button>
+                                ` : ''}
+                                <button class="btn-delete" onclick="deleteReview(${r.id})">删除</button>
+                                <button onclick="window.open('/item/${r.uid}','_blank')" style="padding:5px 16px;border:1px solid #667eea;background:white;color:#667eea;border-radius:6px;cursor:pointer;">查看商品</button>
+                            </div>
+                        </div>
+                    `).join('');
+            }
+
+            const pag = document.getElementById('reviewPagination');
+            pag.innerHTML = data.total_pages > 1 ? `
+                    <button ${reviewPageNum <= 1 ? 'disabled' : ''} onclick="reviewPageNum--;loadReviewList();">上一页</button>
+                    <span style="padding:6px 12px;">${reviewPageNum}/${data.total_pages}</span>
+                    <button ${reviewPageNum >= data.total_pages ? 'disabled' : ''} onclick="reviewPageNum++;loadReviewList();">下一页</button>
+                ` : '';
+        }
+    }
+
+    async function approveReview(id) {
+        await fetch(`/admin/api/review/${id}/approve`, {method: 'POST'});
+        loadReviewList();
+    }
+
+    function switchToReviews(status) {
+        reviewStatus = status;
+        reviewPageNum = 1;
+        document.querySelectorAll('.sidebar-menu li').forEach(l => l.classList.remove('active'));
+        document.querySelector('[data-page="reviews"]').classList.add('active');
+        currentPage = 'reviews';
+        document.getElementById('pageTitle').textContent = pageTitles[currentPage];
+        renderPage();
+    }
+
+    function loadVideo(placeholder, url) {
+        const overlay = document.createElement('div');
+        overlay.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);display:flex;justify-content:center;align-items:center;z-index:10002;';
+        overlay.innerHTML = `
+        <div style="position:relative;max-width:90%;max-height:90%;">
+            <video src="${url}" controls autoplay style="max-width:100%;max-height:90vh;border-radius:8px;"></video>
+            <button onclick="this.closest('div[style*=fixed]').remove()" style="position:absolute;top:-36px;right:0;background:none;border:none;color:#fff;font-size:24px;cursor:pointer;">✕</button>
+        </div>`;
+        overlay.addEventListener('click', e => {
+            if (e.target === overlay) overlay.remove();
+        });
+        document.body.appendChild(overlay);
+    }
+
+    function showReject(id) {
+        rejectId = id;
+        document.getElementById('rejectModal').style.display = 'flex';
+        document.getElementById('rejectReason').value = '';
+    }
+
+    async function confirmReject() {
+        const reason = document.getElementById('rejectReason').value.trim();
+        if (!reason) return alert('请输入原因');
+        await fetch(`/admin/api/review/${rejectId}/reject`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({reason})
+        });
+        document.getElementById('rejectModal').style.display = 'none';
+        loadReviewList();
+    }
+
+    async function deleteReview(id) {
+        if (!confirm('确定删除？')) return;
+        await fetch(`/admin/api/review/${id}`, {method: 'DELETE'});
+        loadReviewList();
+    }
+
+
+    // 初始化
+    renderPage();
+</script>
+</body>
+</html>

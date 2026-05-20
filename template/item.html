@@ -1,0 +1,1274 @@
+<!-- template/item.html -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商品详情 - 购物系统</title>
+    <link rel="icon" href="/static/favicon.ico" type="image/x-icon">
+    <script src="/static/js/theme.js"></script>
+    <script src="/static/js/background.js"></script>
+    <script src="/static/js/captcha.js"></script>
+    <script src="/static/js/utils.js"></script>
+    <script src="/static/js/chat.js"></script>
+    <script src="/static/js/echarts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', Arial, sans-serif;
+            background: var(--bg-primary, #f5f5f5);
+            color: var(--text-primary, #333);
+            min-height: 100vh;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .header {
+            background: var(--header-bg, linear-gradient(135deg, #667eea 0%, #764ba2 100%));
+            color: white;
+            padding: 0;
+            box-shadow: 0 2px 10px var(--shadow-color, rgba(0, 0, 0, 0.15));
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 14px;
+        }
+
+        .user-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            padding: 6px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .sub-nav {
+            background: var(--bg-card, white);
+            padding: 12px 20px;
+            box-shadow: 0 1px 6px var(--shadow-color, rgba(0, 0, 0, 0.06));
+            position: sticky;
+            top: 58px;
+            z-index: 999;
+        }
+
+        .sub-nav-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .shop-name {
+            font-size: 15px;
+            cursor: pointer;
+            padding: 6px 16px;
+            background: var(--hover-bg, #f0f0f0);
+            border-radius: 20px;
+            transition: all 0.3s;
+        }
+
+        .shop-name:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .sub-search {
+            display: flex;
+            gap: 8px;
+        }
+
+        .sub-search input {
+            padding: 8px 16px;
+            border: 2px solid var(--border-color, #e0e0e0);
+            border-radius: 20px;
+            font-size: 14px;
+            outline: none;
+            width: 240px;
+            background: var(--input-bg, #fafafa);
+            color: var(--text-primary, #333);
+        }
+
+        .sub-search input:focus {
+            border-color: #667eea;
+        }
+
+        .sub-search button {
+            padding: 8px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .main-content {
+            max-width: 1400px;
+            margin: 20px auto;
+            padding: 0 20px;
+            display: flex;
+            gap: 20px;
+        }
+
+        .left-section {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .image-section {
+            background: var(--bg-card, white);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 2px 12px var(--shadow-color, rgba(0, 0, 0, 0.08));
+            margin-bottom: 20px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .main-image {
+            flex: 1;
+            border-radius: 12px;
+            background-color: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .thumbnail-list {
+            width: 25%;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            overflow-y: auto;
+            padding-right: 4px;
+            flex-shrink: 0;
+        }
+
+        .thumbnail-list::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .thumbnail-list::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 2px;
+        }
+
+        .thumbnail {
+            width: 100%;
+            aspect-ratio: 1;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            flex-shrink: 0;
+            background-size: cover;
+            background-position: center;
+            transition: border-color 0.2s;
+        }
+
+        .thumbnail.active {
+            border-color: #667eea;
+        }
+
+        .thumbnail:hover {
+            border-color: #667eea;
+        }
+
+        .price-history-section {
+            background: var(--bg-card, white);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 2px 12px var(--shadow-color, rgba(0, 0, 0, 0.08));
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--text-primary, #333);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border-color, #f0f0f0);
+        }
+
+        .chart-wrapper {
+            position: relative;
+            display: flex;
+            height: 300px;
+            padding-left: 50px;
+            padding-bottom: 30px;
+            padding-right: 10px;
+        }
+
+        .chart-y-axis {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 30px;
+            width: 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding-right: 8px;
+        }
+
+        .chart-area {
+            flex: 1;
+            position: relative;
+            border-left: 1px solid #eee;
+            border-bottom: 1px solid #eee;
+            background: linear-gradient(to bottom, rgba(102, 126, 234, 0.02) 0%, rgba(102, 126, 234, 0.08) 100%);
+        }
+
+        .chart-grid-line {
+            position: absolute;
+            left: 0;
+            right: 0;
+            border-top: 1px dashed #eee;
+        }
+
+        .chart-y-label {
+            font-size: 11px;
+            color: #999;
+            text-align: right;
+            line-height: 1;
+        }
+
+        .chart-point {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #667eea;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            cursor: pointer;
+            z-index: 2;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        .chart-line {
+            position: absolute;
+            height: 2px;
+            background: #667eea;
+            transform-origin: left center;
+            z-index: 1;
+        }
+
+        .chart-x-axis {
+            position: absolute;
+            left: 50px;
+            right: 10px;
+            bottom: 0;
+            height: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding-top: 6px;
+        }
+
+        .chart-x-label {
+            font-size: 10px;
+            color: #999;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .chart-tooltip {
+            position: fixed;
+            display: none;
+            background: rgba(0, 0, 0, 0.85);
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            pointer-events: none;
+            z-index: 10000;
+            white-space: nowrap;
+            line-height: 1.6;
+        }
+
+        .review-section {
+            background: var(--bg-card, white);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 2px 12px var(--shadow-color, rgba(0, 0, 0, 0.08));
+        }
+
+        .review-form textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border-color, #e0e0e0);
+            border-radius: 8px;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 80px;
+            background: var(--input-bg, #fafafa);
+            color: var(--text-primary, #333);
+            outline: none;
+            font-family: inherit;
+        }
+
+        .review-form textarea:focus {
+            border-color: #667eea;
+        }
+
+        .review-form-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .review-form button {
+            padding: 10px 28px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .review-item {
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border-color, #f0f0f0);
+        }
+
+        .review-time {
+            font-size: 12px;
+            color: var(--text-secondary, #999);
+            margin-bottom: 6px;
+        }
+
+        .review-content {
+            font-size: 14px;
+            color: var(--text-primary, #333);
+            line-height: 1.6;
+        }
+
+        .review-pagination {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .review-pagination button {
+            padding: 6px 14px;
+            border: 1px solid var(--border-color, #e0e0e0);
+            border-radius: 6px;
+            background: var(--bg-card, white);
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--text-primary, #333);
+        }
+
+        .review-pagination button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .right-section {
+            width: 380px;
+            flex-shrink: 0;
+        }
+
+        .detail-card {
+            background: var(--bg-card, white);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 2px 12px var(--shadow-color, rgba(0, 0, 0, 0.08));
+            position: sticky;
+            top: 130px;
+        }
+
+        .product-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--text-primary, #333);
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+
+        .product-price {
+            font-size: 26px;
+            font-weight: bold;
+            color: #f44;
+            margin-bottom: 18px;
+        }
+
+        .detail-item {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color, #f0f0f0);
+            font-size: 14px;
+        }
+
+        .detail-label {
+            color: var(--text-secondary, #999);
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+
+        .category-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .category-tag {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #e8eaf6;
+            color: #5c6bc0;
+            border-radius: 12px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .category-tag:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .platform-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+        }
+
+        .platform-badge.self-operated {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .platform-badge.third-party {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .price-time {
+            font-size: 13px;
+            color: var(--text-secondary, #999);
+        }
+
+        .custom-content-preview {
+            font-size: 13px;
+            color: var(--text-secondary, #666);
+            line-height: 1.5;
+            max-height: 3em;
+            overflow: hidden;
+            cursor: pointer;
+            padding: 8px;
+            background: var(--hover-bg, #f9f9f9);
+            border-radius: 8px;
+        }
+
+        .action-buttons {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .action-buttons button, .action-buttons a {
+            display: block;
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .btn-cart {
+            background: #fff;
+            color: #667eea;
+            border: 2px solid #667eea !important;
+        }
+
+        .btn-cart:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-buy {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-buy:hover {
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn-contact {
+            background: #ff9800;
+            color: white;
+        }
+
+        .btn-external {
+            background: #ff9800;
+            color: white;
+        }
+
+        .zoom-lens {
+            position: fixed;
+            background-repeat: no-repeat;
+            border: 2px solid #667eea;
+            border-radius: 4px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            pointer-events: none;
+            z-index: 10000;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+<header class="header">
+    <div class="header-inner">
+        <div class="logo" onclick="window.open('/','_blank')">🛒 购物系统</div>
+        <div class="header-right"><span class="user-avatar" id="userAvatar" style="cursor:pointer;"
+                                        onclick="window.open('/user/center','_blank')">U</span><span id="userName"
+                                                                                                     style="cursor:pointer;"
+                                                                                                     onclick="window.open('/user/center','_blank')">用户</span>
+            <button class="logout-btn" id="logoutBtn">退出登录</button>
+        </div>
+    </div>
+</header>
+<div class="sub-nav">
+    <div class="sub-nav-inner"><span class="shop-name" id="shopName">🏪 加载中...</span>
+        <div class="sub-search"><input type="text" id="subSearchInput" placeholder="搜索商品...">
+            <button id="subSearchBtn">🔍 搜索</button>
+        </div>
+    </div>
+</div>
+<div class="main-content">
+    <div class="left-section">
+        <div class="image-section">
+            <div class="thumbnail-list" id="thumbnailList"></div>
+            <div class="main-image" id="mainImage">暂无图片</div>
+        </div>
+        <div class="price-history-section">
+            <div class="section-title">📊 价格历史</div>
+            <div class="chart-wrapper" id="chartWrapper">
+                <div class="chart-y-axis" id="chartYAxis"></div>
+                <div class="chart-area" id="chartArea"></div>
+                <div class="chart-x-axis" id="chartXAxis"></div>
+            </div>
+            <div class="chart-tooltip" id="chartTooltip"></div>
+        </div>
+        <div class="review-section" id="reviewSection">
+            <div class="section-title">💬 商品评论</div>
+            <div class="review-form">
+                <div class="editor-simple" id="editorSimple"><textarea id="reviewContent" placeholder="写下你的评论..."
+                                                                       maxlength="5000"></textarea>
+                    <div class="editor-toolbar"><label class="toolbar-btn" title="上传图片">📷 <input type="file"
+                                                                                                     accept="image/*"
+                                                                                                     multiple hidden
+                                                                                                     onchange="uploadReviewImages(this)"></label><label
+                            class="toolbar-btn" title="上传视频">🎬 <input type="file" accept="video/*" hidden
+                                                                          onchange="uploadReviewVideo(this)"></label>
+                        <div class="preview-images" id="previewImages"></div>
+                        <div class="preview-video" id="previewVideo"></div>
+                    </div>
+                </div>
+                <div class="review-form-footer"><span style="font-size:12px;color:var(--text-secondary,#999);"
+                                                      id="charCount">0/5000</span>
+                    <button id="submitReview">发表评论</button>
+                </div>
+            </div>
+            <div class="review-list" id="reviewList"></div>
+            <div class="review-pagination" id="reviewPagination"></div>
+        </div>
+    </div>
+    <div class="right-section">
+        <div class="detail-card">
+            <div class="product-title" id="productTitle">加载中...</div>
+            <div class="product-price" id="productPrice">¥--</div>
+            <div class="detail-item">
+                <div class="detail-label">📂 分类</div>
+                <div class="category-tags" id="categoryTags">--</div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">👁 查看量</div>
+                <span id="productViews">--</span></div>
+            <div class="detail-item">
+                <div class="detail-label">🏷️ 平台</div>
+                <span id="productPlatform"></span></div>
+            <div class="detail-item">
+                <div class="detail-label">🕐 价格更新时间</div>
+                <span class="price-time" id="priceTime">--</span></div>
+            <div class="detail-item">
+                <div class="detail-label">📝 商家说明</div>
+                <div class="custom-content-preview" id="customContent">暂无说明</div>
+            </div>
+            <div class="action-buttons" id="actionButtons"></div>
+        </div>
+    </div>
+</div>
+<script src="/static/js/chart.js"></script>
+<script>
+    const pathParts = window.location.pathname.split('/'), uid = pathParts[pathParts.length - 1];
+    let productData = null, reviewPage = 1, reviewTotalPages = 1, reviewImages = [], reviewVideo = null,
+        selectedAddrId = 0;
+
+
+    // 用户信息
+    async function loadUserInfo() {
+        try {
+            const r = await fetch('/api/user'), d = await r.json();
+            if (d.success) {
+                document.getElementById('userName').textContent = d.data.nickname;
+                document.getElementById('userAvatar').textContent = d.data.nickname.charAt(0)
+            }
+        } catch (e) {
+        }
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+        await fetch('/api/logout', {method: 'POST'});
+        window.location.href = '/login'
+    });
+
+    async function loadItem() {
+        try {
+            const r = await fetch(`/v1/item/${uid}`), d = await r.json();
+            if (!d.success) {
+                document.getElementById('productTitle').textContent = '商品不存在';
+                document.getElementById('productPrice').textContent = '';
+                showToast('商品不存在，3秒后返回首页');
+                setTimeout(() => {
+                    window.location.href = '/';
+                }, 3000);
+                return
+            }
+            productData = d.data;
+            renderDetail();
+            renderImages()
+        } catch (e) {
+            document.getElementById('productTitle').textContent = '加载失败';
+            showToast('加载失败，3秒后返回首页');
+            setTimeout(() => {
+                window.location.href = '/';
+            }, 3000);
+        }
+    }
+
+    function renderDetail() {
+        const p = productData;
+        document.getElementById('productTitle').textContent = p.name;
+        document.getElementById('productPrice').textContent = '¥' + p.price;
+        const cats = p.fenlei || [];
+        document.getElementById('categoryTags').innerHTML = cats.length > 0 ? cats.map(c => `<span class="category-tag" onclick="window.open('/search?keyword=&categories=${encodeURIComponent(c)}','_blank')">${escapeHtml(c)}</span>`).join('') : '暂无分类';
+        document.getElementById('productViews').textContent = (productData.view_count || 0) + ' 次';
+        const isSelf = p.pingtai === '自营';
+        document.getElementById('productPlatform').innerHTML = `<span class="platform-badge ${isSelf ? 'self-operated' : 'third-party'}">${escapeHtml(p.pingtai || '未知')}</span>`;
+        document.getElementById('priceTime').textContent = formatTime(p.priceTime);
+        const cc = p.description || '';
+        document.getElementById('customContent').textContent = cc.length > 80 ? cc.substring(0, 80) + '...' : cc || '暂无说明';
+        document.getElementById('customContent').onclick = () => showContentModal(cc);
+        document.getElementById('shopName').textContent = '🏪 ' + (p.shop || '未知店铺');
+        document.getElementById('shopName').onclick = () => window.open(`/search?keyword=&shops=${encodeURIComponent(p.shop)}`, '_blank');
+        let btn = '<button class="btn-cart">🛒 加入购物车</button>';
+        if (isSelf) {
+            btn += '<button class="btn-buy">💰 立即购买</button>';
+            btn += `<button class="btn-contact" data-seller="${p.seller_id || 0}">联系商家</button>`;
+        } else {
+            btn += `<a class="btn-external" href="${escapeHtml(p.url)}" target="_blank">🔗 前往购买</a>`;
+            btn += `<button class="btn-contact" data-seller="${p.seller_id || 0}">联系商家</button>`;
+        }
+        document.getElementById('actionButtons').innerHTML = btn;
+        setTimeout(bindActionButtons, 100)
+    }
+
+    function bindActionButtons() {
+        const c = document.getElementById('actionButtons');
+        if (!c) return;
+        const n = c.cloneNode(true);
+        c.parentNode.replaceChild(n, c);
+        n.addEventListener('click', function (e) {
+            const b = e.target.closest('button');
+            if (!b) return;
+            if (b.classList.contains('btn-cart')) showAddCart();
+            else if (b.classList.contains('btn-buy')) showBuyOrder();
+            else if (b.classList.contains('btn-contact')) {
+                const sellerId = parseInt(b.getAttribute('data-seller'));
+                openChatWithUser(sellerId || 0, uid);
+            }
+        });
+    }
+
+    // 加入购物车
+    function showAddCart() {
+        const p = productData;
+        fetch('/api/cart').then(r => r.json()).then(cartData => {
+            const inCart = (cartData.data || []).some(item => item.product_uid === uid);
+            if (inCart) {
+                showToast('该商品已在购物车中');
+                return;
+            }
+            if (p.pingtai !== '自营') {
+                fetch('/api/cart/add', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({product_uid: uid, quantity: 1})
+                }).then(r => r.json()).then(d => {
+                    if (d.success) showToast('已加入购物车');
+                    else showToast(d.message || '操作失败');
+                });
+                return;
+            }
+            // 自营弹窗选数量...
+            const o = document.createElement('div');
+            o.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:flex;justify-content:center;align-items:center;z-index:10001;';
+            o.innerHTML = `<div style="background:white;border-radius:16px;padding:30px;width:400px;"><h3>🛒 加入购物车</h3><p><b>${escapeHtml(p.name)}</b></p><p style="color:#f44;font-size:18px;">¥${p.price}</p><div><label>数量</label><input id="cartQuantity" type="number" value="1" min="1" max="${p.stock || 99}" style="width:80px;padding:6px;border:1px solid #ddd;border-radius:6px;margin-left:8px;"></div><div style="display:flex;gap:10px;margin-top:15px;"><button onclick="this.closest('div[style*=fixed]').remove()" style="flex:1;padding:10px;background:#f5f5f5;border:none;border-radius:8px;cursor:pointer;">取消</button><button onclick="confirmAddCart()" style="flex:1;padding:10px;background:#667eea;color:#fff;border:none;border-radius:8px;cursor:pointer;">确认加入</button></div></div>`;
+            document.body.appendChild(o);
+        });
+    }
+
+    function confirmAddCart() {
+        const q = parseInt(document.getElementById('cartQuantity').value) || 1;
+        const overlay = document.getElementById('cartQuantity').closest('div[style*="fixed"]');
+
+        fetch('/api/cart/add', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({product_uid: uid, quantity: q})
+        }).then(r => r.json()).then(d => {
+            if (overlay) overlay.remove();
+            if (d.success) showToast('已加入购物车');
+            else showToast(d.message || '操作失败');
+        });
+    }
+
+
+    // 立即购买
+    // showBuyOrder 改为调用 showOrderModal(uid)
+    function showBuyOrder() {
+        showOrderModal(uid);
+    }
+
+    function selectAddrCard(card, id) {
+        document.querySelectorAll('[data-addr-id]').forEach(c => c.style.borderColor = '#e0e0e0');
+        card.style.borderColor = '#667eea';
+        selectedAddrId = id
+    }
+
+    async function showOrderModal(productUids) {
+        // productUids: 逗号分隔的uid字符串，单个购买传一个uid，批量传多个
+        const uidList = productUids.split(',');
+
+        // 获取地址
+        const addrRes = await fetch('/api/addresses');
+        const addrData = await addrRes.json();
+        const addresses = addrData.data || [];
+        const hasAddr = addresses.length > 0;
+        if (hasAddr) selectedAddrId = addresses.find(a => a.is_default)?.id || addresses[0]?.id || 0;
+
+        // 获取商品信息
+        let productsHtml = '';
+        let totalPrice = 0;
+
+        for (const uid of uidList) {
+            // 从购物车或缓存获取数量
+            let qty = 1;
+            const cartItem = document.querySelector(`.cart-checkbox[data-uid="${uid}"]`)?.closest('.cart-item-card');
+            if (cartItem) {
+                qty = parseInt(cartItem.querySelector('input[type="text"]')?.value) || 1;
+            }
+
+            const itemRes = await fetch(`/v1/item/${uid}`);
+            const itemData = await itemRes.json();
+            if (!itemData.success) continue;
+            const p = itemData.data;
+            const maxStock = p.pingtai === '自营' ? (p.stock || 1) : 1;
+
+            totalPrice += p.price * qty;
+
+            productsHtml += `
+            <div class="order-product-card" data-uid="${uid}" data-price="${p.price}" data-max="${maxStock}">
+                <div style="display:flex;gap:12px;">
+                    <div style="width:80px;height:80px;border-radius:8px;background:#f0f0f0;flex-shrink:0;background-image:url('${p.image || ''}');background-size:cover;background-position:center;"></div>
+                    <div style="flex:1;min-width:0;">
+                        <div style="font-weight:bold;margin-bottom:4px;">${escapeHtml(p.name)}</div>
+                        <div style="font-size:13px;color:#999;">单价: ¥${p.price} | 库存: ${maxStock}</div>
+                        <div style="display:flex;align-items:center;gap:0;margin-top:8px;">
+                            <button onclick="changeOrderQty(this,'${uid}',-1)" style="width:28px;height:28px;border:1px solid #ddd;background:#fff;border-radius:6px 0 0 6px;cursor:pointer;">−</button>
+                            <input type="number" value="${qty}" min="1" max="${maxStock}" onchange="validateOrderQty(this,'${uid}')" style="width:60px;height:28px;text-align:center;border:1px solid #ddd;border-left:none;border-right:none;font-size:13px;">
+                            <button onclick="changeOrderQty(this,'${uid}',1)" style="width:28px;height:28px;border:1px solid #ddd;background:#fff;border-radius:0 6px 6px 0;cursor:pointer;">+</button>
+                            <span style="margin-left:12px;color:#f44;font-weight:bold;" class="item-total">¥${(p.price * qty).toFixed(2)}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        const orderNo = 'ORD' + Date.now();
+
+        const overlay = document.createElement('div');
+        overlay.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:flex;justify-content:center;align-items:center;z-index:10001;';
+        overlay.innerHTML = `
+        <div class="order-modal" style="background:white;border-radius:16px;width:550px;max-height:80vh;display:flex;flex-direction:column;">
+            <div style="padding:20px 24px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;">
+                <h3>💰 确认订单</h3>
+                <button onclick="this.closest('div[style*=fixed]').remove()" style="background:none;border:none;font-size:22px;cursor:pointer;">✕</button>
+            </div>
+            <div style="padding:16px 24px;overflow-y:auto;flex:1;">
+                <div style="font-size:13px;color:#999;margin-bottom:4px;">订单编号: ${orderNo}</div>
+                <div style="margin-bottom:16px;">
+                    <div style="font-weight:bold;font-size:14px;margin-bottom:6px;">📬 收货地址</div>
+                    ${hasAddr ? `
+                        <div style="max-height:120px;overflow-y:auto;">
+                            ${addresses.map((a, i) => `
+                                <div onclick="selectAddrCard(this,${a.id})" data-addr-id="${a.id}"
+                                    style="padding:8px;border:2px solid ${a.id === selectedAddrId ? '#667eea' : '#e0e0e0'};border-radius:8px;margin-bottom:4px;cursor:pointer;font-size:13px;">
+                                    <span style="font-weight:bold;">#${a.id}</span> ${escapeHtml(a.receiver)} - ${escapeHtml(a.phone)}<br>
+                                    <span style="color:#999;font-size:12px;">${escapeHtml(a.address)}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : '<p style="color:#f44;font-size:13px;">暂无收货地址</p>'}
+                    <a href="/user/center#addresses" target="_blank" onclick="localStorage.setItem('userCenterPage','addresses')" style="font-size:12px;color:#667eea;">+ 管理收货地址</a>
+                </div>
+                <div style="margin-bottom:16px;">
+                    <div style="font-weight:bold;font-size:14px;margin-bottom:6px;">📦 商品信息</div>
+                    <div style="max-height:250px;overflow-y:auto;">${productsHtml}</div>
+                </div>
+                <div style="border-top:2px solid #eee;padding-top:12px;display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-size:14px;">合计</span>
+                    <span style="font-size:20px;color:#f44;font-weight:bold;" id="orderTotalPrice">¥${totalPrice.toFixed(2)}</span>
+                </div>
+            </div>
+            <div style="padding:16px 24px;border-top:1px solid #eee;flex-shrink:0;">
+                <button onclick="confirmOrderSubmit('${productUids}')" style="width:100%;padding:12px;background:${hasAddr ? '#f44' : '#ccc'};color:#fff;border:none;border-radius:8px;font-size:16px;cursor:pointer;" ${!hasAddr ? 'disabled' : ''}>${hasAddr ? '确认下单' : '请先添加地址'}</button>
+            </div>
+        </div>`;
+        document.body.appendChild(overlay);
+    }
+
+    function changeOrderQty(btn, uid, delta) {
+        const card = btn.closest('.order-product-card');
+        const input = card.querySelector('input[type="number"]');
+        const max = parseInt(card.getAttribute('data-max'));
+        let val = parseInt(input.value) || 1;
+        val = Math.max(1, Math.min(max, val + delta));
+        input.value = val;
+        updateOrderTotal(card);
+    }
+
+    function validateOrderQty(input, uid) {
+        const card = input.closest('.order-product-card');
+        const max = parseInt(card.getAttribute('data-max'));
+        let val = parseInt(input.value) || 1;
+        if (val < 1) val = 1;
+        if (val > max) val = max;
+        input.value = val;
+        updateOrderTotal(card);
+    }
+
+    function updateOrderTotal(card) {
+        const price = parseFloat(card.getAttribute('data-price'));
+        const qty = parseInt(card.querySelector('input[type="number"]').value) || 1;
+        card.querySelector('.item-total').textContent = '¥' + (price * qty).toFixed(2);
+
+        // 更新总价
+        let total = 0;
+        document.querySelectorAll('.order-product-card').forEach(c => {
+            const p = parseFloat(c.getAttribute('data-price'));
+            const q = parseInt(c.querySelector('input[type="number"]').value) || 1;
+            total += p * q;
+        });
+        document.getElementById('orderTotalPrice').textContent = '¥' + total.toFixed(2);
+    }
+
+    async function confirmOrderSubmit(productUids) {
+        const addrRes = await fetch('/api/addresses');
+        const addrData = await addrRes.json();
+        const selected = addrData.data.find(a => a.id == selectedAddrId);
+        if (!selected) return alert('请选择地址');
+
+        const cards = document.querySelectorAll('.order-product-card');
+        let successCount = 0;
+        let failMsg = '';
+
+        for (const card of cards) {
+            const uid = card.getAttribute('data-uid');
+            const qty = parseInt(card.querySelector('input[type="number"]').value) || 1;
+
+            const res = await fetch('/api/order/create', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    product_uid: uid, quantity: qty,
+                    receiver: selected.receiver, phone: selected.phone, address: selected.address
+                })
+            });
+            const d = await res.json();
+            if (d.success) {
+                successCount++;
+            } else {
+                failMsg = d.message;
+            }
+        }
+
+        document.querySelector('.order-modal')?.closest('div[style*="fixed"]')?.remove();
+
+        if (successCount > 0) {
+            showToast(`成功下单${successCount}件商品`);
+            window.open('/user/center#orders', '_blank');
+        } else {
+            showToast(failMsg || '下单失败');
+        }
+    }
+
+    document.getElementById('reviewContent').addEventListener('input', function () {
+        document.getElementById('charCount').textContent = this.value.length + '/5000';
+    });
+
+    // 发表评论
+    document.getElementById('submitReview').addEventListener('click', () => {
+        const content = document.getElementById('reviewContent').value.trim();
+        const images = [...reviewImages];
+        if (reviewVideo) images.push(reviewVideo);
+        if (!content && images.length === 0) return;
+
+        new SliderCaptcha({
+            type: 'review',
+            onSuccess: async () => {
+                const res = await fetch('/api/review', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({uid, pinglun: content, images})
+                });
+                const data = await res.json();
+                // 发表评论成功后
+                if (data.success) {
+                    document.getElementById('reviewContent').value = '';
+                    reviewImages = [];
+                    reviewVideo = null;
+                    renderPreview();
+                    document.getElementById('charCount').textContent = '0/5000';
+                    reviewPage = 1;
+                    loadReviews();
+                    showToast('评论成功，等待审核');  // 改这里
+                } else {
+                    showToast(data.message || '失败');
+                }
+            },
+            onFail: () => alert('验证失败'),
+            onClose: () => {
+            }
+        });
+    });
+
+    // 上传图片预览
+    function uploadReviewImages(input) {
+        const files = input.files;
+        for (let f of files) {
+            if (!f.type.startsWith('image/')) continue;
+            const formData = new FormData();
+            formData.append('image', f);
+            fetch('/api/upload/image', {method: 'POST', body: formData})
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        reviewImages.push(data.url);
+                        renderPreview();
+                    } else alert(data.message || '上传失败');
+                });
+        }
+    }
+
+    function uploadReviewVideo(input) {
+        const file = input.files[0];
+        if (!file || !file.type.startsWith('video/')) return;
+        const formData = new FormData();
+        formData.append('video', file);
+        fetch('/api/upload/video', {method: 'POST', body: formData})
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    reviewVideo = data.url;
+                    renderPreview();
+                } else alert(data.message || '上传失败');
+            });
+    }
+
+    function renderPreview() {
+        const imgContainer = document.getElementById('previewImages');
+        const videoContainer = document.getElementById('previewVideo');
+
+        imgContainer.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;';
+        imgContainer.innerHTML = reviewImages.map((img, i) =>
+            `<div style="position:relative;width:80px;height:80px;border-radius:6px;overflow:hidden;flex-shrink:0;cursor:pointer;" onclick="window.open('${img}','_blank')">
+            <img src="${img}" style="width:100%;height:100%;object-fit:cover;">
+            <span onclick="event.stopPropagation();reviewImages.splice(${i},1);renderPreview()" style="position:absolute;top:2px;right:2px;cursor:pointer;background:#f44;color:#fff;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:10px;">✕</span>
+        </div>`
+        ).join('');
+
+        videoContainer.innerHTML = reviewVideo
+            ? `<div style="position:relative;width:80px;height:80px;border-radius:6px;background:#1a1a2e;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;" onclick="loadVideo(this,'${reviewVideo}')">
+            <div style="color:#fff;font-size:24px;">▶</div>
+            <span onclick="event.stopPropagation();reviewVideo=null;renderPreview()" style="position:absolute;top:2px;right:2px;background:#f44;color:#fff;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:10px;">✕</span>
+        </div>`
+            : '';
+    }
+
+    // 展开评论
+    function toggleReviewExpand(id) {
+        const body = document.getElementById('reviewBody' + id);
+        const btn = body.nextElementSibling;
+        if (body.classList.contains('expanded')) {
+            body.classList.remove('expanded');
+            btn.textContent = '展开';
+        } else {
+            body.classList.add('expanded');
+            btn.textContent = '收起';
+        }
+    }
+
+    // 点赞
+    async function toggleLike(reviewId, btn) {
+        try {
+            const res = await fetch(`/api/review/${reviewId}/like`, {method: 'POST'});
+            const data = await res.json();
+            if (data.success) {
+                const span = btn.querySelector('span');
+                if (data.liked) {
+                    btn.classList.add('liked');
+                    btn.innerHTML = '❤️ <span>' + (parseInt(span.textContent) + 1) + '</span>';
+                } else {
+                    btn.classList.remove('liked');
+                    btn.innerHTML = '🤍 <span>' + Math.max(0, parseInt(span.textContent) - 1) + '</span>';
+                }
+            } else alert(data.message || '操作失败');
+        } catch (e) {
+        }
+    }
+
+    // 视频弹窗
+    function loadVideo(placeholder, url) {
+        const overlay = document.createElement('div');
+        overlay.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);display:flex;justify-content:center;align-items:center;z-index:10002;';
+        overlay.innerHTML = `<div style="position:relative;max-width:90%;max-height:90%;"><video src="${url}" controls autoplay style="max-width:100%;max-height:90vh;border-radius:8px;"></video><button onclick="this.closest('div[style*=fixed],.video-modal-overlay').remove()" style="position:absolute;top:-40px;right:0;background:none;border:none;color:#fff;font-size:28px;cursor:pointer;">✕</button></div>`;
+        overlay.addEventListener('click', e => {
+            if (e.target === overlay) overlay.remove();
+        });
+        document.body.appendChild(overlay);
+    }
+
+
+    // 图片
+    function renderImages() {
+        const imgs = productData.images || [];
+        if (productData.image && (!imgs.length || imgs[0] !== productData.image)) {
+            imgs.unshift(productData.image);
+        }
+        if (!imgs.length) return;
+        document.getElementById('mainImage').style.backgroundImage = `url('${imgs[0]}')`;
+        document.getElementById('mainImage').textContent = '';
+        const c = document.getElementById('thumbnailList');
+        c.innerHTML = imgs.map((img, i) => `<div class="thumbnail ${i === 0 ? 'active' : ''}" style="background-image:url('${img}')" data-index="${i}"></div>`).join('');
+        c.querySelectorAll('.thumbnail').forEach(t => {
+            t.addEventListener('click', () => {
+                const i = parseInt(t.getAttribute('data-index'));
+                document.getElementById('mainImage').style.backgroundImage = `url('${imgs[i]}')`;
+                c.querySelectorAll('.thumbnail').forEach(x => x.classList.remove('active'));
+                t.classList.add('active')
+            });
+            t.addEventListener('mouseenter', () => {
+                const i = parseInt(t.getAttribute('data-index'));
+                document.getElementById('mainImage').style.backgroundImage = `url('${imgs[i]}')`
+            })
+        });
+        const sec = document.querySelector('.image-section'), img = new Image();
+        img.onload = () => sec.style.height = (sec.offsetWidth * 0.75) + 'px';
+        img.src = imgs[0];
+        window.addEventListener('resize', () => {
+            const s = document.querySelector('.image-section');
+            if (s) s.style.height = (s.offsetWidth * 0.75) + 'px'
+        })
+    }
+
+    // 弹窗
+    function showContentModal(c) {
+        const o = document.createElement('div');
+        o.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:flex;justify-content:center;align-items:center;z-index:10001;';
+        o.innerHTML = `<div style="background:white;border-radius:16px;padding:30px;width:600px;max-height:80vh;overflow-y:auto;"><div style="display:flex;justify-content:space-between;"><h3>📝 商家说明</h3><button onclick="this.closest('div[style*=fixed]').remove()" style="background:none;border:none;font-size:24px;cursor:pointer;">✕</button></div><div style="white-space:pre-wrap;">${escapeHtml(c)}</div></div>`;
+        o.addEventListener('click', e => {
+            if (e.target === o) o.remove()
+        });
+        document.body.appendChild(o)
+    }
+
+    // 价格历史
+    async function loadPriceHistory() {
+        try {
+            const r = await fetch(`/v1/jiege/${uid}`), d = await r.json();
+            if (!d.success || !d.data.length) return;
+            drawECharts(d.data);
+        } catch (e) {
+        }
+    }
+
+    function drawECharts(priceData) {
+        const container = document.querySelector('.chart-wrapper');
+        if (!container) return;
+        container.innerHTML = '<div id="priceChart" style="width:100%;height:300px;"></div>';
+
+        const chart = echarts.init(document.getElementById('priceChart'));
+
+        const dates = priceData.map(d => {
+            const date = new Date(d.timestamp * 1000);
+            return (date.getMonth() + 1) + '/' + date.getDate();
+        });
+        const prices = priceData.map(d => d.price);
+        const sales = priceData.map(d => d.sales_count || 0);
+
+        chart.setOption({
+            tooltip: {
+                trigger: 'axis',
+                formatter: function (params) {
+                    const p = params[0];
+                    const s = sales[p.dataIndex];
+                    return '价格: ¥' + p.value + '<br/>销量: ' + s + '件<br/>时间: ' + p.axisValue;
+                }
+            },
+            grid: {left: 60, right: 20, top: 20, bottom: 30},
+            xAxis: {type: 'category', data: dates},
+            yAxis: {type: 'value', min: 0, axisLabel: {formatter: '¥{value}'}},
+            series: [{
+                data: prices,
+                type: 'line',
+                smooth: true,
+                symbol: 'circle',
+                symbolSize: 8,
+                itemStyle: {color: '#667eea'},
+                lineStyle: {color: '#667eea', width: 2},
+                areaStyle: {color: 'rgba(102,126,234,0.1)'}
+            }]
+        });
+
+        // 响应式
+        window.addEventListener('resize', () => chart.resize());
+    }
+
+    // 评论
+    async function loadReviews() {
+        try {
+            const r = await fetch(`/api/reviews/${uid}?page=${reviewPage}`), d = await r.json();
+            if (d.success) {
+                renderReviews(d.data);
+                reviewTotalPages = d.total_pages || 1;
+                renderReviewPagination()
+            }
+        } catch (e) {
+        }
+    }
+
+    function renderReviews(reviews) {
+        const c = document.getElementById('reviewList');
+        if (!reviews || !reviews.length) {
+            c.innerHTML = '<p style="color:#999;text-align:center;padding:20px;">暂无评论</p>';
+            return
+        }
+        c.innerHTML = reviews.map(r => {
+            const imgs = r.images || [];
+            return `<div class="review-item"><div class="review-header"><span class="review-nickname">${escapeHtml(r.nickname || '匿名')}</span></div><div class="review-body" id="reviewBody${r.id}">${escapeHtml(r.pinglun)}</div>${r.pinglun.length > 150 ? `<span class="review-expand-btn" onclick="toggleReviewExpand(${r.id})">展开</span>` : ''}${imgs.length ? `<div class="review-images">${imgs.map(i => i.match(/\.(mp4|webm|mov|avi)(\?|$)/i) ? `<div onclick="loadVideo(this,'${i}')" style="width:100px;height:100px;background:#1a1a2e;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;position:relative;">
+    <div style="width:36px;height:36px;background:rgba(255,255,255,0.9);border-radius:50%;display:flex;align-items:center;justify-content:center;">▶</div>
+    <span style="position:absolute;bottom:2px;right:4px;font-size:9px;color:#aaa;">视频</span>
+</div>` : `<img src="${i}" onclick="window.open('${i}','_blank')" loading="lazy" style="width:100px;height:100px;object-fit:cover;border-radius:6px;cursor:pointer;border:1px solid var(--border-color,#eee);">`).join('')}</div>` : ''}<div class="review-footer"><span class="review-time">${r.pinglun_time}</span><div class="review-actions"><button class="like-btn ${r.is_liked ? 'liked' : ''}" onclick="toggleLike(${r.id},this)">${r.is_liked ? '❤️' : '🤍'} <span>${r.like_count || 0}</span></button></div></div></div>`
+        }).join('')
+    }
+
+    function showToast(msg) {
+        const t = document.createElement('div');
+        t.textContent = msg;
+        t.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.8);color:#fff;padding:10px 24px;border-radius:20px;font-size:14px;z-index:99999;opacity:0;transition:opacity 0.3s;pointer-events:none;';
+        document.body.appendChild(t);
+        requestAnimationFrame(() => {
+            t.style.opacity = '1';
+        });
+        setTimeout(() => {
+            t.style.opacity = '0';
+            setTimeout(() => t.remove(), 300);
+        }, 1500);
+    }
+
+    function renderReviewPagination() {
+        const c = document.getElementById('reviewPagination');
+        c.innerHTML = `<button ${reviewPage <= 1 ? 'disabled' : ''} onclick="changeReviewPage(${reviewPage - 1})">上一页</button><span>${reviewPage}/${reviewTotalPages}</span><button ${reviewPage >= reviewTotalPages ? 'disabled' : ''} onclick="changeReviewPage(${reviewPage + 1})">下一页</button>`
+    }
+
+    function changeReviewPage(p) {
+        reviewPage = p;
+        loadReviews();
+        document.getElementById('reviewSection').scrollIntoView({behavior: 'smooth'})
+    }
+
+    // 搜索
+    document.getElementById('subSearchBtn').addEventListener('click', () => {
+        const k = document.getElementById('subSearchInput').value.trim();
+        if (k) window.open(`/search?keyword=${encodeURIComponent(k)}`, '_blank')
+    });
+    document.getElementById('subSearchInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+            const k = e.target.value.trim();
+            if (k) window.open(`/search?keyword=${encodeURIComponent(k)}`, '_blank')
+        }
+    });
+    // 初始化
+    loadUserInfo();
+    loadItem();
+    loadPriceHistory();
+    loadReviews();
+</script>
+</body>
+</html>

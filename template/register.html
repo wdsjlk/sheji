@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册 - 购物系统</title>
+    <link rel="icon" href="/static/favicon.ico" type="image/x-icon">
+    <!-- 引入滑块验证码组件 -->
+    <script src="/static/js/captcha.js"></script>
+    <!-- 主题系统 -->
+    <script src="/static/js/theme.js"></script>
+    <!-- 动态背景 -->
+    <script src="/static/js/background.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            width: 420px;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e1e1;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        input.error {
+            border-color: #f44;
+        }
+
+        input.success {
+            border-color: #4a4;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c33;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .link {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+        }
+
+        .link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .link a:hover {
+            text-decoration: underline;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .hint.error {
+            color: #f44;
+        }
+
+        .password-strength {
+            margin-top: 5px;
+            height: 4px;
+            background: #e1e1e1;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .password-strength-bar {
+            height: 100%;
+            transition: all 0.3s;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>用户注册</h2>
+
+    <div id="errorContainer"></div>
+
+    <form id="registerForm">
+        <div class="form-group">
+            <label for="nickname">昵称</label>
+            <input type="text" id="nickname" name="nickname" placeholder="请输入昵称（2-20个字符）" required>
+            <span class="hint">支持中文、英文、数字</span>
+        </div>
+
+        <div class="form-group">
+            <label for="account">账号</label>
+            <input type="text" id="account" name="account" placeholder="请输入账号" required>
+            <span class="hint" id="accountHint">只允许大小写英文字母和数字，4-20个字符</span>
+        </div>
+
+        <div class="form-group">
+            <label for="email">邮箱</label>
+            <input type="email" id="email" name="email" placeholder="请输入邮箱" required>
+            <span class="hint" id="emailHint">请输入有效的邮箱地址</span>
+        </div>
+
+        <div class="form-group">
+            <label for="password">密码</label>
+            <input type="password" id="password" name="password" placeholder="请输入密码（至少6位）" required>
+            <span class="hint" id="passwordHint">只允许大小写英文字母和数字，6-30个字符</span>
+            <div class="password-strength">
+                <div class="password-strength-bar" id="passwordStrength"></div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="confirmPassword">确认密码</label>
+            <input type="password" id="confirmPassword" name="confirmPassword" placeholder="请再次输入密码" required>
+            <span class="hint" id="confirmPasswordHint"></span>
+        </div>
+
+        <button type="submit" id="submitBtn">注 册</button>
+    </form>
+
+    <div class="link">
+        已有账号？<a href="/login">立即登录</a>
+    </div>
+</div>
+
+<script>
+    // ========== 表单验证规则 ==========
+    const validators = {
+        account: {
+            pattern: /^[a-zA-Z0-9]+$/,
+            minLength: 4,
+            maxLength: 20,
+            message: '账号只能包含大小写英文字母和数字，4-20个字符'
+        },
+        password: {
+            pattern: /^[a-zA-Z0-9]+$/,
+            minLength: 6,
+            maxLength: 30,
+            message: '密码只能包含大小写英文字母和数字，6-30个字符'
+        },
+        email: {
+            pattern: /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/,
+            message: '请输入有效的邮箱地址'
+        }
+    };
+
+    // ========== 实时验证功能 ==========
+
+    // 实时验证账号
+    document.getElementById('account').addEventListener('input', function (e) {
+        const value = e.target.value;
+        const hint = document.getElementById('accountHint');
+
+        if (value.length === 0) {
+            e.target.className = '';
+            hint.className = 'hint';
+            hint.textContent = '只允许大小写英文字母和数字，4-20个字符';
+            return;
+        }
+
+        if (!validators.account.pattern.test(value)) {
+            e.target.className = 'error';
+            hint.className = 'hint error';
+            hint.textContent = '⚠ 包含非法字符！只允许大小写英文字母和数字';
+        } else if (value.length < validators.account.minLength) {
+            e.target.className = 'error';
+            hint.className = 'hint error';
+            hint.textContent = '⚠ 账号长度不足，至少需要4个字符';
+        } else if (value.length > validators.account.maxLength) {
+            e.target.className = 'error';
+            hint.className = 'hint error';
+            hint.textContent = '⚠ 账号长度超过限制，最多20个字符';
+        } else {
+            e.target.className = 'success';
+            hint.className = 'hint';
+            hint.textContent = '✓ 账号格式正确';
+        }
+    });
+
+    // 实时验证邮箱
+    document.getElementById('email').addEventListener('input', function (e) {
+        const value = e.target.value;
+        const hint = document.getElementById('emailHint');
+
+        if (value.length === 0) {
+            e.target.className = '';
+            hint.className = 'hint';
+            hint.textContent = '请输入有效的邮箱地址';
+            return;
+        }
+
+        if (!validators.email.pattern.test(value)) {
+            e.target.className = 'error';
+            hint.className = 'hint error';
+            hint.textContent = '⚠ 邮箱格式不正确';
+        } else {
+            e.target.className = 'success';
+            hint.className = 'hint';
+            hint.textContent = '✓ 邮箱格式正确';
+        }
+    });
+
+    // 实时验证密码
+    document.getElementById('password').addEventListener('input', function (e) {
+        const value = e.target.value;
+        const hint = document.getElementById('passwordHint');
+        const strengthBar = document.getElementById('passwordStrength');
+
+        if (value.length === 0) {
+            e.target.className = '';
+            hint.className = 'hint';
+            hint.textContent = '只允许大小写英文字母和数字，6-30个字符';
+            strengthBar.style.width = '0%';
+            return;
+        }
+
+        if (!validators.password.pattern.test(value)) {
+            e.target.className = 'error';
+            hint.className = 'hint error';
+            hint.textContent = '⚠ 包含非法字符！只允许大小写英文字母和数字';
+            strengthBar.style.width = '0%';
+        } else if (value.length < validators.password.minLength) {
+            e.target.className = 'error';
+            hint.className = 'hint error';
+            hint.textContent = '⚠ 密码长度不足，至少需要6个字符';
+
+            // 计算强度
+            let strength = 0;
+            if (value.length >= 3) strength++;
+            if (/[A-Z]/.test(value)) strength++;
+            if (/[0-9]/.test(value)) strength++;
+
+            const colors = ['#f00', '#f90', '#ff0', '#9f0', '#0f0'];
+            strengthBar.style.width = (strength / 5) * 100 + '%';
+            strengthBar.style.background = colors[Math.min(strength, 4)];
+        } else if (value.length > validators.password.maxLength) {
+            e.target.className = 'error';
+            hint.className = 'hint error';
+            hint.textContent = '⚠ 密码长度超过限制，最多30个字符';
+            strengthBar.style.width = '100%';
+            strengthBar.style.background = '#0f0';
+        } else {
+            e.target.className = 'success';
+            hint.className = 'hint';
+
+            // 计算密码强度
+            let strength = 0;
+            if (value.length >= 6) strength++;
+            if (value.length >= 10) strength++;
+            if (/[A-Z]/.test(value)) strength++;
+            if (/[0-9]/.test(value)) strength++;
+            if (/[a-z]/.test(value) && /[A-Z]/.test(value) && /[0-9]/.test(value)) strength++;
+
+            const colors = ['#f00', '#f90', '#ff0', '#9f0', '#0f0'];
+            const strengthText = ['很弱', '弱', '一般', '强', '很强'];
+
+            strengthBar.style.width = (strength / 5) * 100 + '%';
+            strengthBar.style.background = colors[Math.min(strength, 4)];
+            hint.textContent = '✓ 密码强度：' + strengthText[Math.min(strength, 4)];
+        }
+
+        // 触发确认密码验证
+        document.getElementById('confirmPassword').dispatchEvent(new Event('input'));
+    });
+
+    // 实时验证确认密码
+    document.getElementById('confirmPassword').addEventListener('input', function (e) {
+        const value = e.target.value;
+        const password = document.getElementById('password').value;
+        const hint = document.getElementById('confirmPasswordHint');
+
+        if (value.length === 0) {
+            e.target.className = '';
+            hint.className = 'hint';
+            hint.textContent = '';
+            return;
+        }
+
+        if (value !== password) {
+            e.target.className = 'error';
+            hint.className = 'hint error';
+            hint.textContent = '⚠ 两次密码不一致';
+        } else {
+            e.target.className = 'success';
+            hint.className = 'hint';
+            hint.textContent = '✓ 密码匹配';
+        }
+    });
+
+    // ========== 显示错误信息 ==========
+    function showError(message) {
+        const errorContainer = document.getElementById('errorContainer');
+        errorContainer.innerHTML = '<div class="error-message">' + message + '</div>';
+    }
+
+    function clearError() {
+        document.getElementById('errorContainer').innerHTML = '';
+    }
+
+    // ========== 表单验证函数 ==========
+    function validateForm() {
+        const nickname = document.getElementById('nickname').value.trim();
+        const account = document.getElementById('account').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+
+        if (!nickname) {
+            showError('请输入昵称');
+            return false;
+        }
+
+        if (nickname.length < 2 || nickname.length > 20) {
+            showError('昵称长度应在2-20个字符之间');
+            return false;
+        }
+
+        if (!account) {
+            showError('请输入账号');
+            return false;
+        }
+
+        if (!validators.account.pattern.test(account)) {
+            showError('账号只能包含大小写英文字母和数字');
+            return false;
+        }
+
+        if (account.length < validators.account.minLength || account.length > validators.account.maxLength) {
+            showError('账号长度应在4-20个字符之间');
+            return false;
+        }
+
+        if (!email) {
+            showError('请输入邮箱');
+            return false;
+        }
+
+        if (!validators.email.pattern.test(email)) {
+            showError('邮箱格式不正确');
+            return false;
+        }
+
+        if (!password) {
+            showError('请输入密码');
+            return false;
+        }
+
+        if (!validators.password.pattern.test(password)) {
+            showError('密码只能包含大小写英文字母和数字');
+            return false;
+        }
+
+        if (password.length < validators.password.minLength || password.length > validators.password.maxLength) {
+            showError('密码长度应在6-30个字符之间');
+            return false;
+        }
+
+        if (password !== confirmPassword) {
+            showError('两次密码不一致');
+            return false;
+        }
+
+        return true;
+    }
+
+    // ========== 核心：表单提交事件（添加滑块验证） ==========
+    document.getElementById('registerForm').addEventListener('submit', function (e) {
+        e.preventDefault();  // 阻止默认提交
+        clearError();
+
+        // 第一步：先验证表单
+        if (!validateForm()) {
+            return;
+        }
+
+        // 第二步：表单验证通过，弹出滑块验证码
+        // 创建滑块验证码实例
+        new SliderCaptcha({
+            type: 'register',           // 验证类型：注册
+
+            // 验证成功后的回调
+            onSuccess: function () {
+                // 验证码通过，真正提交注册表单
+                submitRegistration();
+            },
+
+            // 验证失败的回调
+            onFail: function () {
+                showError('请完成滑块验证');
+            },
+
+            // 用户关闭验证码的回调
+            onClose: function () {
+                showError('请完成滑块验证后再提交');
+            }
+        });
+    });
+
+    // ========== 实际提交注册的函数 ==========
+    async function submitRegistration() {
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.disabled = true;
+        submitBtn.textContent = '注册中...';
+
+        // 收集表单数据
+        const requestBody = {
+            nickname: document.getElementById('nickname').value.trim(),
+            account: document.getElementById('account').value.trim(),
+            email: document.getElementById('email').value.trim(),
+            password: document.getElementById('password').value,
+            confirmPassword: document.getElementById('confirmPassword').value
+        };
+
+        try {
+            // 发送注册请求
+            const response = await fetch('/api/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(requestBody)
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                // 注册成功，跳转到登录页
+                window.location.href = '/login?registered=true';
+            } else {
+                // 注册失败，显示错误
+                showError(data.message || '注册失败');
+                submitBtn.disabled = false;
+                submitBtn.textContent = '注 册';
+            }
+        } catch (error) {
+            console.error('注册错误:', error);
+            showError('注册失败，请重试');
+            submitBtn.disabled = false;
+            submitBtn.textContent = '注 册';
+        }
+    }
+</script>
+</body>
+</html>

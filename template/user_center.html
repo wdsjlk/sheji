@@ -1,0 +1,1679 @@
+<!-- template/user_center.html -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人中心 - 购物系统</title>
+    <link rel="icon" href="/static/favicon.ico" type="image/x-icon">
+    <script src="/static/js/theme.js"></script>
+    <script src="/static/js/background.js"></script>
+    <script src="/static/js/captcha.js"></script>
+    <script src="/static/js/utils.js"></script>
+    <script src="/static/js/chat.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        .publish-overlay input,
+        .publish-overlay textarea,
+        .publish-overlay select {
+            background: var(--input-bg, #fafafa);
+            color: var(--text-primary, #333);
+            border-color: var(--border-color, #ddd);
+        }
+
+        .order-tab {
+            padding: 6px 16px;
+            border: 1px solid var(--border-color, #e0e0e0);
+            border-radius: 20px;
+            background: var(--bg-card, white);
+            color: var(--text-secondary, #666);
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .order-tab.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .order-tab:hover:not(.active) {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        /* 购物车分隔线 */
+        .cart-divider {
+            width: 1px;
+            background: var(--border-color, #e0e0e0);
+            flex-shrink: 0;
+            align-self: stretch;
+        }
+
+        /* 夜间模式购物车商品卡片 */
+        .cart-item-card {
+            background: var(--bg-card, #fafafa);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+
+        [data-theme="dark"] .cart-item-card {
+            background: var(--bg-secondary, #1a1a2e);
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', Arial, sans-serif;
+            background: var(--bg-primary, #f5f5f5);
+            color: var(--text-primary, #333);
+            min-height: 100vh;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .header {
+            background: var(--header-bg, linear-gradient(135deg, #667eea 0%, #764ba2 100%));
+            color: white;
+            padding: 0;
+            box-shadow: 0 2px 10px var(--shadow-color, rgba(0, 0, 0, 0.15));
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 14px;
+        }
+
+        .user-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .user-avatar:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .user-name {
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+
+        .user-name:hover {
+            opacity: 0.8;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            padding: 6px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* ========== 主布局 ========== */
+        .main-layout {
+            max-width: 1400px;
+            margin: 20px auto;
+            padding: 0 20px;
+            display: flex;
+            gap: 20px;
+        }
+
+        /* 左侧菜单 */
+        .sidebar {
+            width: 220px;
+            flex-shrink: 0;
+            background: var(--bg-card, white);
+            border-radius: 16px;
+            padding: 20px 0;
+            box-shadow: 0 2px 12px var(--shadow-color, rgba(0, 0, 0, 0.08));
+            position: sticky;
+            top: 80px;
+            max-height: calc(100vh - 100px);
+        }
+
+        .sidebar-avatar {
+            text-align: center;
+            padding: 0 20px 15px;
+            border-bottom: 1px solid var(--border-color, #f0f0f0);
+            margin-bottom: 10px;
+        }
+
+        .avatar-circle {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+        }
+
+        .sidebar-nickname {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--text-primary, #333);
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+        }
+
+        .sidebar-menu li {
+            padding: 12px 24px;
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--text-primary, #333);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-menu li:hover {
+            background: var(--hover-bg, #f5f5f5);
+            color: #667eea;
+        }
+
+        .sidebar-menu li.active {
+            background: #e8eaf6;
+            color: #667eea;
+            font-weight: bold;
+            border-left-color: #667eea;
+        }
+
+        .badge-msg {
+            margin-left: auto;
+            background: #f44;
+            color: #fff;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            min-width: 20px;
+            text-align: center;
+            display: none;
+        }
+
+        /* 右侧内容 */
+        .content-area {
+            flex: 1;
+            min-width: 0;
+            background: var(--bg-card, white);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 2px 12px var(--shadow-color, rgba(0, 0, 0, 0.08));
+            min-height: 500px;
+        }
+
+        .content-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--text-primary, #333);
+            margin-bottom: 25px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border-color, #f0f0f0);
+        }
+
+        /* 表单 */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            color: var(--text-secondary, #666);
+            margin-bottom: 6px;
+        }
+
+        .form-input {
+            width: 100%;
+            max-width: 400px;
+            padding: 10px 14px;
+            border: 2px solid var(--border-color, #e0e0e0);
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            background: var(--input-bg, #fafafa);
+            color: var(--text-primary, #333);
+            transition: border-color 0.3s;
+        }
+
+        #editImagePreview {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px; /* 可选：图片之间的间距 */
+        }
+
+        .form-input:focus {
+            border-color: #667eea;
+        }
+
+        .form-input:disabled {
+            background: #f0f0f0;
+            color: #999;
+        }
+
+        .form-btn {
+            padding: 10px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .form-btn:hover {
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .form-msg {
+            margin-top: 10px;
+            font-size: 13px;
+            padding: 8px 14px;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .form-msg.success {
+            display: block;
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .form-msg.error {
+            display: block;
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        @media (max-width: 768px) {
+            .main-layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                position: static;
+                padding: 10px;
+            }
+
+            .sidebar-menu {
+                display: flex;
+                flex-wrap: nowrap;
+            }
+
+            .sidebar-menu li {
+                white-space: nowrap;
+                border-left: none;
+                border-bottom: 3px solid transparent;
+            }
+
+            .sidebar-menu li.active {
+                border-left: none;
+                border-bottom-color: #667eea;
+            }
+
+            .sidebar-avatar {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+<header class="header">
+    <div class="header-inner">
+        <div class="logo" onclick="window.open('/','_blank')">🛒 购物系统</div>
+        <div class="header-right">
+            <span class="user-avatar" id="userAvatar" title="个人中心">U</span>
+            <span class="user-name" id="userName" title="个人中心">用户</span>
+            <button class="logout-btn" id="logoutBtn">退出登录</button>
+        </div>
+    </div>
+</header>
+
+<div class="main-layout">
+    <div class="sidebar">
+        <div class="sidebar-avatar">
+            <div class="avatar-circle" id="sideAvatar">U</div>
+            <div class="sidebar-nickname" id="sideNickname">用户</div>
+        </div>
+        <ul class="sidebar-menu">
+            <li class="active" data-page="profile">👤 个人信息</li>
+            <li data-page="password">🔒 修改密码</li>
+            <li data-page="addresses">📍 收货地址</li>
+            <li data-page="reviews">💬 我的评论</li>
+            <li data-page="products">📦 我的商品</li>
+            <li data-page="cart">🛒 购物车</li>
+            <li data-page="orders">📋 我的订单</li>
+            <li data-page="messages">💬 消息</li>
+        </ul>
+    </div>
+
+    <div class="content-area" id="contentArea"></div>
+</div>
+
+<script>
+    let myProductPage = 1, orderFilterStatus = '', orderPage = 1, cartPage = 1, myReviewPage = 1, myReviewKeyword = '',
+        currentPage = 'profile';
+    let selectedAddrId = 0, editImages = [], selectedEditCategories = [], publishImages = [], publishCategories = [],
+        selectedPublishCategories = [];
+
+    // ========== 页面切换 ==========
+    const pages = {
+        profile: `<div class="content-title">👤 个人信息</div><div class="form-group"><label class="form-label">账号（不可修改）</label><input class="form-input" id="profileAccount" disabled></div><div class="form-group"><label class="form-label">昵称</label><input class="form-input" id="profileNickname" maxlength="20"></div><div class="form-group"><label class="form-label">邮箱</label><input class="form-input" id="profileEmail" type="email"></div><div class="form-group"><label class="form-label">注册时间</label><input class="form-input" id="profileCreated" disabled></div><button class="form-btn" onclick="saveProfile()">保存修改</button><div class="form-msg" id="profileMsg"></div>`,
+        password: `<div class="content-title">🔒 修改密码</div><div class="form-group"><label class="form-label">原密码</label><input class="form-input" id="oldPassword" type="password" placeholder="请输入原密码"></div><div class="form-group"><label class="form-label">新密码（至少6位，只允许字母和数字）</label><input class="form-input" id="newPassword" type="password" placeholder="请输入新密码"></div><div class="form-group"><label class="form-label">确认新密码</label><input class="form-input" id="confirmPassword" type="password" placeholder="请再次输入新密码"></div><button class="form-btn" onclick="savePassword()">修改密码</button><div class="form-msg" id="passwordMsg"></div>`,
+        addresses: `<div class="content-title">📍 收货地址</div><button class="form-btn" onclick="showAddAddress()" style="margin-bottom:15px;">➕ 新增地址</button><div id="addressList"></div>`,
+        reviews: `<div class="content-title">💬 我的评论</div><div style="margin-bottom:15px;display:flex;gap:10px;"><input class="form-input" id="reviewKeyword" placeholder="搜索评论内容..." style="max-width:300px;"><button class="form-btn" onclick="searchMyReviews()">搜索</button></div><div id="myReviewList"></div><div class="review-pagination" id="myReviewPagination"></div>`,
+        products: `
+    <div class="content-title">📦 我的商品</div>
+    <button class="form-btn" onclick="showPublishForm()" style="margin-bottom:15px;">➕ 发布商品</button>
+
+    <div style="max-height:350px;overflow-y:auto;margin-bottom:20px;">
+        <div style="font-weight:bold;margin-bottom:8px;color:#ff9800;position:sticky;top:0;background:var(--bg-card,white);z-index:1;padding:8px 0;">⏳ 审核中的商品</div>
+        <div id="auditProductList"><p style="color:#999;padding:10px;">加载中...</p></div>
+    </div>
+
+    <div style="max-height:400px;overflow-y:auto;">
+        <div style="font-weight:bold;margin-bottom:8px;color:#4caf50;position:sticky;top:0;background:var(--bg-card,white);z-index:1;padding:8px 0;">✅ 已通过的商品</div>
+        <div id="myProductList"><p style="color:#999;padding:10px;">加载中...</p></div>
+    </div>
+`,
+        cart: `<div class="content-title">🛒 购物车</div><div id="cartList"></div><div class="pagination" id="cartPagination"></div>`,
+        orders: `
+    <div class="content-title">📋 我的订单</div>
+    <div style="display:flex;gap:20px;">
+        <div style="flex:1;min-width:0;max-height:550px;overflow-y:auto;">
+            <div style="font-weight:bold;margin-bottom:12px;color:#667eea;font-size:15px;position:sticky;top:0;background:var(--bg-card,white);z-index:1;padding-bottom:8px;">🛒 购买订单</div>
+            <div id="buyOrderList"></div>
+        </div>
+        <div class="cart-divider"></div>
+        <div style="flex:1;min-width:0;max-height:550px;overflow-y:auto;">
+            <div style="font-weight:bold;margin-bottom:12px;color:#ff9800;font-size:15px;position:sticky;top:0;background:var(--bg-card,white);z-index:1;padding-bottom:8px;">💰 卖出订单</div>
+            <div id="sellOrderList"></div>
+        </div>
+    </div>
+    <div class="pagination" id="myOrderPagination"></div>
+`,
+        messages: `<div class="content-title">💬 消息</div><div id="messageSessionList"></div>`,
+    };
+
+    function switchPage(targetPage) {
+        currentPage = targetPage;
+        document.getElementById('contentArea').innerHTML = pages[targetPage];
+        document.querySelectorAll('.sidebar-menu li').forEach(li => li.classList.toggle('active', li.getAttribute('data-page') === targetPage));
+        if (targetPage === 'profile') loadProfileData();
+        if (targetPage === 'reviews') {
+            myReviewPage = 1;
+            myReviewKeyword = '';
+            document.getElementById('reviewKeyword') && (document.getElementById('reviewKeyword').value = '');
+            loadMyReviews();
+        }
+        if (targetPage === 'products') {
+            myProductPage = 1;
+            loadMyProducts();
+        }
+        if (targetPage === 'orders') {
+            orderPage = 1;
+            loadMyOrders();
+        }
+        if (targetPage === 'cart') {
+            cartPage = 1;
+            loadCart();
+        }
+        if (targetPage === 'addresses') loadAddresses();
+        if (targetPage === 'messages') {
+            window.chatWidget.onSessionsLoaded(renderSessions);
+            window.chatWidget.loadSessions();
+        }
+    }
+
+    function renderMessagePage() {
+        window.chatWidget.onSessionsLoaded(renderSessions);
+        window.chatWidget.loadSessions();
+    }
+
+    // 未读数每5秒更新
+    // setInterval(async () => {
+    //     try {
+    //         const r = await fetch('/api/messages/unread-count'), d = await r.json();
+    //         const b = document.getElementById('msgBadge');
+    //         if (d.success && d.count > 0) {
+    //             b.textContent = d.count > 99 ? '99+' : d.count;
+    //             b.style.display = 'inline-block';
+    //         } else b.style.display = 'none';
+    //     } catch (e) {
+    //     }
+    // }, 5000);
+
+    // ========== 消息页面 ==========
+    function renderSessions(sessions) {
+        const c = document.getElementById('messageSessionList');
+        if (!c) return;
+        if (!sessions.length) {
+            c.innerHTML = '<p style="color:#999;text-align:center;padding:40px;">暂无消息</p>';
+            return;
+        }
+
+        c.innerHTML = sessions.map(s => {
+            return `
+        <div class="msg-session-card" data-id="${s.id}" style="position:relative;overflow:hidden;user-select:none;"
+            onmousedown="swipeStart(event,this,${s.id})" onmousemove="swipeMove(event,this)" onmouseup="swipeEnd(event,this,${s.id})" onmouseleave="swipeEnd(event,this,${s.id})"
+            ontouchstart="swipeStart(event.touches[0],this,${s.id})" ontouchmove="swipeMove(event.touches[0],this)" ontouchend="swipeEnd(event.changedTouches[0],this,${s.id})">
+            <!-- 左滑=置顶，黄色背景在左边 -->
+            <div style="position:absolute;left:0;top:0;width:25%;height:100%;background:#ffc107;color:#333;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:bold;">${s.is_pinned ? '取消置顶' : '置顶'}</div>
+            <!-- 右滑=删除，红色背景在右边 -->
+            <div style="position:absolute;right:0;top:0;width:25%;height:100%;background:#f44336;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:bold;">删除</div>
+            <div class="card-inner" style="position:relative;z-index:1;background:var(--bg-card,white);padding:14px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border-color,#f0f0f0);transition:transform 0.3s ease;border-left:3px solid ${s.is_pinned ? '#667eea' : 'transparent'};">
+                <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0;">${(s.other_user_name || 'U').charAt(0)}</div>
+                <div style="flex:1;min-width:0;" onclick="openChatWithUser(${s.other_user_id})">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <span style="font-weight:bold;font-size:14px;">${esc(s.other_user_name || '用户')}</span>
+                        <span style="font-size:11px;color:var(--text-secondary,#999);">${(s.last_msg_at || '').substring(5, 16)}</span>
+                    </div>
+                    <div style="font-size:12px;color:var(--text-secondary,#999);margin-top:2px;">${esc(s.other_account || '')}</div>
+                    <div style="font-size:12px;color:var(--text-secondary,#bbb);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(s.last_msg || '暂无消息')}</div>
+                </div>
+            </div>
+        </div>`;
+        }).join('');
+    }
+
+    // 滑动
+    let swipeCard = null, swipeStartX = 0;
+
+    function swipeStart(e, card, id) {
+        swipeCard = card;
+        swipeStartX = e.clientX;
+        card.querySelector('.card-inner').style.transition = 'none';
+    }
+
+    function swipeMove(e, card) {
+        if (!swipeCard || swipeCard !== card) return;
+        const dx = e.clientX - swipeStartX;
+        const maxSwipe = card.offsetWidth * 0.25;
+        const clamped = Math.max(-maxSwipe, Math.min(maxSwipe, dx));
+        card.querySelector('.card-inner').style.transform = `translateX(${clamped}px)`;
+    }
+
+    function swipeEnd(e, card, id) {
+        if (!swipeCard) return;
+        const dx = e.clientX - swipeStartX;
+        const maxSwipe = card.offsetWidth * 0.25;
+        const inner = card.querySelector('.card-inner');
+        inner.style.transition = 'transform 0.3s ease';
+        inner.style.transform = 'translateX(0)';
+        if (dx < -maxSwipe * 0.7) { /* 左滑=删除 */
+            if (confirm('删除聊天？')) window.chatWidget.deleteSession(id);
+        } else if (dx > maxSwipe * 0.7) { /* 右滑=置顶 */
+            window.chatWidget.pinSession(id);
+        }
+        swipeCard = null;
+    }
+
+
+    let touchStartX = 0, touchStartY = 0, currentSwipeCard = null;
+
+    function handleTouchStart(e, card, id) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        currentSwipeCard = card;
+    }
+
+    function handleTouchEnd(e, card, id) {
+        const dx = (e.changedTouches[0]?.clientX || touchStartX) - touchStartX;
+        if (Math.abs(dx) > 60) {
+            if (dx < 0) window.chatWidget.deleteSession(id);
+            else window.chatWidget.pinSession(id);
+        }
+        card.style.transform = 'translateX(0)';
+    }
+
+    function handleMouseDown(e, card, id) {
+        touchStartX = e.clientX;
+    }
+
+    function handleMouseUp(e, card, id) {
+        const dx = e.clientX - touchStartX;
+        if (Math.abs(dx) > 80) {
+            if (dx < 0) {
+                if (confirm('确定删除聊天记录？')) window.chatWidget.deleteSession(id);
+            } else window.chatWidget.pinSession(id);
+        }
+        card.style.transform = 'translateX(0)';
+    }
+
+    // ========== 用户信息 ==========
+    async function loadUserInfo() {
+        try {
+            const r = await fetch('/user/api/info'), d = await r.json();
+            if (d.success) {
+                document.getElementById('userName').textContent = d.data.nickname;
+                document.getElementById('userAvatar').textContent = d.data.nickname.charAt(0);
+                document.getElementById('sideNickname').textContent = d.data.nickname;
+                document.getElementById('sideAvatar').textContent = d.data.nickname.charAt(0);
+            }
+        } catch (e) {
+        }
+    }
+
+
+    async function loadProfileData() {
+        try {
+            const r = await fetch('/user/api/info'), d = await r.json();
+            if (d.success) {
+                document.getElementById('profileAccount').value = d.data.account;
+                document.getElementById('profileNickname').value = d.data.nickname;
+                document.getElementById('profileEmail').value = d.data.email;
+                document.getElementById('profileCreated').value = d.data.created_at;
+            }
+        } catch (e) {
+        }
+    }
+
+    async function saveProfile() {
+        const m = document.getElementById('profileMsg'), n = document.getElementById('profileNickname').value.trim(),
+            e = document.getElementById('profileEmail').value.trim();
+        if (!n || !e) {
+            m.className = 'form-msg error';
+            m.textContent = '请填写完整信息';
+            return;
+        }
+        const f = new FormData();
+        f.append('nickname', n);
+        f.append('email', e);
+        try {
+            const r = await fetch('/user/api/update-profile', {method: 'POST', body: f}), d = await r.json();
+            m.className = 'form-msg ' + (d.success ? 'success' : 'error');
+            m.textContent = d.message;
+            if (d.success) loadUserInfo();
+        } catch (e) {
+            m.className = 'form-msg error';
+            m.textContent = '网络错误';
+        }
+    }
+
+    async function savePassword() {
+        const m = document.getElementById('passwordMsg'), o = document.getElementById('oldPassword').value,
+            n = document.getElementById('newPassword').value, c = document.getElementById('confirmPassword').value;
+        if (!o || !n || !c) {
+            m.className = 'form-msg error';
+            m.textContent = '请填写完整信息';
+            return;
+        }
+        if (n !== c) {
+            m.className = 'form-msg error';
+            m.textContent = '两次密码不一致';
+            return;
+        }
+        const f = new FormData();
+        f.append('old_password', o);
+        f.append('new_password', n);
+        f.append('confirm_password', c);
+        try {
+            const r = await fetch('/user/api/change-password', {method: 'POST', body: f}), d = await r.json();
+            m.className = 'form-msg ' + (d.success ? 'success' : 'error');
+            m.textContent = d.message;
+            if (d.success) {
+                document.getElementById('oldPassword').value = '';
+                document.getElementById('newPassword').value = '';
+                document.getElementById('confirmPassword').value = '';
+            }
+        } catch (e) {
+            m.className = 'form-msg error';
+            m.textContent = '网络错误';
+        }
+    }
+
+    // ========== 地址管理 ==========
+    async function loadAddresses() {
+        const d = await (await fetch('/api/addresses')).json(), c = document.getElementById('addressList');
+        if (!c) return;
+        if (!d.data || !d.data.length) {
+            c.innerHTML = '<p style="color:#999;text-align:center;padding:40px;">暂无收货地址</p>';
+            return;
+        }
+        c.innerHTML = d.data.map((a, i) => `<div style="padding:15px;border:1px solid var(--border-color,#e0e0e0);border-radius:10px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;"><div><div style="font-weight:bold;">📍 #${a.id} ${a.is_default ? '⭐' : ''}</div><div style="font-weight:bold;">${esc(a.receiver)} <span style="font-size:12px;color:#999;">${esc(a.phone)}</span></div><div style="font-size:13px;color:var(--text-secondary,#666);margin-top:4px;">${esc(a.address)}</div></div><div style="display:flex;gap:6px;flex-shrink:0;">${!a.is_default ? `<button onclick="setDefaultAddress(${a.id})" style="padding:4px 10px;border:1px solid #667eea;background:white;color:#667eea;border-radius:4px;cursor:pointer;font-size:12px;">设为默认</button>` : ''}<button onclick="editAddress(${a.id},'${esc(a.receiver)}','${esc(a.phone)}','${esc(a.address)}')" style="padding:4px 10px;border:1px solid #ff9800;background:white;color:#ff9800;border-radius:4px;cursor:pointer;font-size:12px;">编辑</button><button onclick="deleteAddress(${a.id})" style="padding:4px 10px;border:1px solid #f44;background:white;color:#f44;border-radius:4px;cursor:pointer;font-size:12px;">删除</button></div></div>`).join('');
+    }
+
+    function showAddAddress() {
+        const o = document.createElement('div');
+        o.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:flex;justify-content:center;align-items:center;z-index:10001;';
+        o.innerHTML = `<div style="background:white;border-radius:12px;padding:25px;width:420px;"><h3>➕ 新增地址</h3><input id="addrReceiver" placeholder="收货人（最多10字符）" maxlength="10" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;margin-bottom:8px;"><input id="addrPhone" placeholder="联系电话（11位数字）" maxlength="11" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;margin-bottom:8px;"><input id="addrAddress" placeholder="收货地址（最多300字符）" maxlength="300" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;margin-bottom:8px;"><label style="display:flex;align-items:center;gap:6px;margin-bottom:12px;"><input type="checkbox" id="addrDefault"> 设为默认地址</label><div style="display:flex;gap:10px;"><button onclick="this.closest('div[style*=fixed]').remove()" style="flex:1;padding:10px;background:#f5f5f5;border:none;border-radius:6px;cursor:pointer;">取消</button><button id="saveAddressBtn" onclick="saveAddress()" style="flex:1;padding:10px;background:#667eea;color:#fff;border:none;border-radius:6px;cursor:pointer;">保存</button></div></div>`;
+        document.body.appendChild(o);
+    }
+
+    async function saveAddress() {
+        const r = document.getElementById('addrReceiver').value.trim(),
+            p = document.getElementById('addrPhone').value.trim(),
+            a = document.getElementById('addrAddress').value.trim(), d = document.getElementById('addrDefault').checked,
+            overlay = document.getElementById('addrReceiver').closest('div[style*="fixed"]');
+        if (!r || !p || !a) return alert('请填写完整信息');
+        if (r.length > 10) return alert('收货人不超过10个字符');
+        if (!/^\d{11}$/.test(p)) return alert('联系电话必须是11位数字');
+        if (a.length > 300) return alert('地址不超过300个字符');
+        const res = await fetch('/api/address', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({receiver: r, phone: p, address: a, is_default: d})
+        }), data = await res.json();
+        if (data.success) {
+            if (overlay) overlay.remove();
+            loadAddresses();
+        } else alert(data.message || '保存失败');
+    }
+
+    async function setDefaultAddress(id) {
+        await fetch(`/api/address/${id}/default`, {method: 'POST'});
+        loadAddresses();
+    }
+
+    async function deleteAddress(id) {
+        if (!confirm('确定删除？')) return;
+        await fetch(`/api/address/${id}`, {method: 'DELETE'});
+        loadAddresses();
+    }
+
+    function editAddress(id, receiver, phone, address) {
+        const o = document.createElement('div');
+        o.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:flex;justify-content:center;align-items:center;z-index:10001;';
+        o.innerHTML = `<div style="background:white;border-radius:12px;padding:25px;width:420px;"><h3>✏️ 编辑地址</h3><input id="addrReceiver" value="${receiver}" maxlength="10" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;margin-bottom:8px;"><input id="addrPhone" value="${phone}" maxlength="11" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;margin-bottom:8px;"><input id="addrAddress" value="${address}" maxlength="300" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;margin-bottom:8px;"><div style="display:flex;gap:10px;"><button onclick="this.closest('div[style*=fixed]').remove()" style="flex:1;padding:10px;background:#f5f5f5;border:none;border-radius:6px;cursor:pointer;">取消</button><button onclick="updateAddress(${id})" style="flex:1;padding:10px;background:#667eea;color:#fff;border:none;border-radius:6px;cursor:pointer;">保存</button></div></div>`;
+        document.body.appendChild(o);
+    }
+
+    async function updateAddress(id) {
+        const r = document.getElementById('addrReceiver').value.trim(),
+            p = document.getElementById('addrPhone').value.trim(),
+            a = document.getElementById('addrAddress').value.trim();
+        if (!r || !p || !a) return alert('请填写完整信息');
+        if (r.length > 10) return alert('收货人不超过10个字符');
+        if (!/^\d{11}$/.test(p)) return alert('联系电话必须是11位数字');
+        if (a.length > 300) return alert('地址不超过300个字符');
+        await fetch(`/api/address/${id}`, {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({receiver: r, phone: p, address: a})
+        });
+        const modal = document.querySelector('.order-modal')?.closest('div[style*="fixed"]');
+        if (modal) modal.remove();
+        loadAddresses();
+    }
+
+    // ========== 评论 ==========
+    async function loadMyReviews() {
+        try {
+            let u = `/api/my-reviews?page=${myReviewPage}`;
+            if (myReviewKeyword) u += `&keyword=${encodeURIComponent(myReviewKeyword)}`;
+            const r = await fetch(u), d = await r.json();
+            if (d.success) {
+                renderMyReviews(d.data);
+                document.getElementById('myReviewPagination').innerHTML = `<button ${myReviewPage <= 1 ? 'disabled' : ''} onclick="myReviewPage--;loadMyReviews();">上一页</button><span style="padding:6px 12px;">${myReviewPage}/${d.total_pages || 1}</span><button ${myReviewPage >= d.total_pages ? 'disabled' : ''} onclick="myReviewPage++;loadMyReviews();">下一页</button>`;
+            }
+        } catch (e) {
+        }
+    }
+
+    function renderMyReviews(reviews) {
+        const c = document.getElementById('myReviewList');
+        if (!c) return;
+        if (!reviews || !reviews.length) {
+            c.innerHTML = '<p style="color:#999;text-align:center;padding:40px;">暂无评论</p>';
+            return;
+        }
+        const m = {approved: '✅ 已通过', pending: '⏳ 审核中', rejected: '❌ 未通过'};
+        c.innerHTML = reviews.map(r => {
+            const imgs = r.images || [];
+            return `<div style="padding:15px 0;border-bottom:1px solid var(--border-color,#f0f0f0);"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:13px;color:#999;">${r.pinglun_time}</span><span style="font-size:13px;">${m[r.status] || r.status}</span></div>${r.reject_reason ? `<div style="background:#fff3f3;color:#c62828;padding:6px 10px;border-radius:6px;font-size:12px;margin-bottom:6px;">原因：${esc(r.reject_reason)}</div>` : ''}<div>${esc(r.pinglun)}</div>${imgs.length ? `<div style="display:flex;gap:6px;margin-top:8px;">${imgs.map(i => i.match(/\.(mp4|webm|mov|avi)(\?|$)/i) ? `<div onclick="window.loadVideo&&loadVideo(this,'${i}')" style="width:60px;height:60px;background:#1a1a2e;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;"><svg width="20" height="20" viewBox="0 0 24 24" fill="white"><polygon points="10,8 15,12 10,16"/></svg></div>` : `<img src="${i}" style="width:60px;height:60px;object-fit:cover;border-radius:6px;">`).join('')}</div>` : ''}<div style="display:flex;justify-content:space-between;margin-top:8px;"><span>👍 ${r.like_count} 赞</span><div style="display:flex;gap:4px;flex-shrink:0;"><button onclick="window.open('/item/${r.uid}','_blank')" style="padding:2px 10px;border:1px solid #667eea;background:white;color:#667eea;border-radius:12px;cursor:pointer;font-size:12px;">查看商品</button><button onclick="deleteMyReview(${r.id})" style="padding:2px 10px;border:1px solid #f44;background:white;color:#f44;border-radius:12px;cursor:pointer;font-size:12px;">删除</button></div></div></div>`;
+        }).join('');
+    }
+
+    function searchMyReviews() {
+        myReviewKeyword = document.getElementById('reviewKeyword').value.trim();
+        myReviewPage = 1;
+        loadMyReviews();
+    }
+
+    async function deleteMyReview(id) {
+        if (!confirm('确定删除这条评论吗？')) return;
+        const res = await fetch(`/api/review/${id}`, {method: 'DELETE'});
+        const data = await res.json();
+        if (data.success) {
+            showToast('删除成功');
+            loadMyReviews();
+        } else alert(data.message || '删除失败');
+    }
+
+    // ========== 购物车 ==========
+    async function loadCart() {
+        try {
+            const r = await fetch('/api/cart?page=1&limit=200'), d = await r.json();
+            if (d.success) {
+                const c = document.getElementById('cartList');
+                if (!c) return;
+                if (!d.data.length) {
+                    c.innerHTML = '<p style="color:#999;text-align:center;padding:40px;">购物车为空</p>';
+                    document.getElementById('cartPagination').innerHTML = '';
+                    return;
+                }
+                const si = d.data.filter(i => i.pingtai === '自营'), ti = d.data.filter(i => i.pingtai !== '自营');
+                let h = '<div style="display:flex;gap:20px;">';
+                h += '<div style="flex:1;min-width:0;max-height:500px;overflow-y:auto;"><div style="font-weight:bold;margin-bottom:12px;color:#667eea;font-size:15px;position:sticky;top:0;background:var(--bg-card,white);z-index:1;padding-bottom:8px;">🏪 自营商品</div>';
+                if (si.length > 0) {
+                    h += `<div style="margin-bottom:12px;display:flex;align-items:center;gap:10px;"><label><input type="checkbox" id="selectAllSelf" onchange="toggleSelectAll(this)"> 全选</label><button onclick="showOrderModal(getSelectedCartItems().map(s=>s.uid).join(','))" style="padding:6px 16px;background:#f44;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:12px;">批量购买</button><button onclick="batchDelete()" style="padding:6px 12px;background:#999;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:12px;">删除选中</button></div>`;
+                    h += si.map(item => `<div class="cart-item-card" style="display:flex;align-items:center;gap:15px;"><input type="checkbox" class="cart-checkbox" value="${item.id}" data-uid="${item.product_uid}" style="flex-shrink:0;"><div style="width:80px;height:80px;border-radius:8px;background-image:url('${item.image || ''}');background-size:cover;background-position:center;flex-shrink:0;"></div><div style="flex:1;min-width:0;"><div style="font-weight:bold;">${esc(item.product_name)}</div><div style="font-size:13px;color:#999;">¥${item.price} | 库存: ${item.stock}</div><div style="font-size:12px;color:#f44;">小计: ¥${(item.price * item.quantity).toFixed(2)}</div></div><div style="display:flex;align-items:center;gap:0;flex-shrink:0;"><button onclick="updateCartQty(${item.id},${item.quantity - 1})" style="width:32px;height:32px;border:1px solid #ddd;background:#fff;border-radius:6px 0 0 6px;cursor:pointer;">−</button><input type="text" value="${item.quantity}" readonly style="width:50px;height:32px;text-align:center;border:1px solid #ddd;border-left:none;border-right:none;font-size:14px;background:#fff;"><button onclick="updateCartQty(${item.id},${item.quantity + 1})" style="width:32px;height:32px;border:1px solid #ddd;background:#fff;border-radius:0 6px 6px 0;cursor:pointer;">+</button></div><button onclick="showOrderModal('${item.product_uid}')" style="padding:6px 14px;background:#667eea;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:12px;flex-shrink:0;">购买</button><button onclick="removeFromCart(${item.id})" style="padding:6px 14px;background:#f44;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:12px;flex-shrink:0;">删除</button><button onclick="window.open('/item/${item.product_uid}','_blank')" style="padding:6px 10px;border:1px solid #667eea;background:white;color:#667eea;border-radius:4px;cursor:pointer;font-size:11px;flex-shrink:0;">详情</button></div>`).join('');
+                } else h += '<p style="color:#999;padding:20px;">暂无自营商品</p>';
+                h += '</div><div class="cart-divider"></div><div style="width:380px;flex-shrink:0;max-height:500px;overflow-y:auto;"><div style="font-weight:bold;margin-bottom:12px;color:#ff9800;font-size:15px;position:sticky;top:0;background:var(--bg-card,white);z-index:1;padding-bottom:8px;">🔗 第三方商品</div>';
+                if (ti.length > 0) {
+                    h += ti.map(item => `<div class="cart-item-card" style="display:flex;align-items:center;gap:15px;"><div style="width:70px;height:70px;border-radius:8px;background-image:url('${item.image || ''}');background-size:cover;background-position:center;flex-shrink:0;"></div><div style="flex:1;min-width:0;"><div style="font-weight:bold;font-size:13px;">${esc(item.product_name)}</div><div style="font-size:13px;color:#f44;">¥${item.price}</div></div><div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0;"><button onclick="window.open('/item/${item.product_uid}','_blank')" style="padding:4px 12px;border:1px solid #667eea;background:white;color:#667eea;border-radius:4px;cursor:pointer;font-size:11px;">详情</button><button onclick="goToProductUrl('${item.product_uid}')" style="padding:4px 12px;background:#ff9800;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:11px;">转跳</button><button onclick="removeFromCart(${item.id})" style="padding:4px 12px;background:#f44;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:11px;">删除</button></div></div>`).join('');
+                } else h += '<p style="color:#999;padding:20px;">暂无第三方商品</p>';
+                h += '</div></div>';
+                c.innerHTML = h;
+                document.getElementById('cartPagination').innerHTML = '';
+            }
+        } catch (e) {
+        }
+    }
+
+    async function goToProductUrl(uid) {
+        try {
+            const r = await fetch(`/v1/item/${uid}`), d = await r.json();
+            if (d.success && d.data.url) window.open(d.data.url, '_blank'); else alert('未找到商品链接');
+        } catch (e) {
+            alert('获取链接失败');
+        }
+    }
+
+    function toggleSelectAll(cb) {
+        document.querySelectorAll('.cart-checkbox').forEach(c => c.checked = cb.checked);
+    }
+
+    async function updateCartQty(id, newQty) {
+        if (newQty < 1) newQty = 1;
+        const row = document.querySelector(`button[onclick*="updateCartQty(${id}"]`)?.closest('.cart-item-card'),
+            maxStock = parseInt(row?.querySelector('[style*="库存"]')?.textContent?.match(/\d+/)?.[0] || 99);
+        if (newQty > maxStock) {
+            alert('超出库存');
+            return;
+        }
+        await fetch(`/api/cart/${id}`, {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({quantity: newQty})
+        });
+        loadCart();
+    }
+
+    function getSelectedCartItems() {
+        return Array.from(document.querySelectorAll('.cart-checkbox:checked')).map(c => ({
+            id: c.value,
+            uid: c.getAttribute('data-uid')
+        }));
+    }
+
+    async function removeFromCart(id) {
+        await fetch(`/api/cart/${id}`, {method: 'DELETE'});
+        loadCart();
+    }
+
+    async function batchDelete() {
+        const s = getSelectedCartItems();
+        if (!s.length) return alert('请选择商品');
+        if (!confirm(`确定删除${s.length}件商品？`)) return;
+        for (const x of s) await fetch(`/api/cart/${x.id}`, {method: 'DELETE'});
+        loadCart();
+    }
+
+    function selectAddrCard(card, id) {
+        document.querySelectorAll('[data-addr-id]').forEach(c => c.style.borderColor = '#e0e0e0');
+        card.style.borderColor = '#667eea';
+        selectedAddrId = id;
+    }
+
+    // ========== 订单 ==========
+    let completedOrders = {buy: [], sell: []};
+    let firstLoad = true;
+
+    async function loadMyOrders() {
+        if (firstLoad) {
+            // 第一次加载全量
+            const [buyRes, sellRes] = await Promise.all([
+                fetch('/api/orders?page=1&limit=200'),
+                fetch('/api/sell-orders?page=1&limit=200')
+            ]);
+            const buyData = await buyRes.json(), sellData = await sellRes.json();
+            if (buyData.success) {
+                completedOrders.buy = buyData.data.filter(o => o.status === 'completed' || o.status === 'cancelled');
+                renderOrderList('buyOrderList', buyData.data, 'buy');
+            }
+            if (sellData.success) {
+                completedOrders.sell = sellData.data.filter(o => o.status === 'completed' || o.status === 'cancelled');
+                renderOrderList('sellOrderList', sellData.data, 'sell');
+            }
+            firstLoad = false;
+        } else {
+            // 后续只请求未完成订单
+            const [buyRes, sellRes] = await Promise.all([
+                fetch('/api/orders?page=1&limit=50&status=active'),
+                fetch('/api/sell-orders?page=1&limit=50&status=active')
+            ]);
+            const buyData = await buyRes.json(), sellData = await sellRes.json();
+            if (buyData.success) {
+                const allBuy = [...buyData.data, ...completedOrders.buy];
+                renderOrderList('buyOrderList', allBuy, 'buy');
+            }
+            if (sellData.success) {
+                const allSell = [...sellData.data, ...completedOrders.sell];
+                renderOrderList('sellOrderList', allSell, 'sell');
+            }
+        }
+    }
+
+    function renderOrderList(containerId, orders, type) {
+        const c = document.getElementById(containerId);
+        if (!c) return;
+        if (!orders.length) {
+            c.innerHTML = '<p style="color:#999;text-align:center;padding:20px;">暂无订单</p>';
+            return;
+        }
+        const statusMap = {
+            pending: {text: '待付款', color: '#e65100', bg: '#fff3e0'},
+            paid: {text: '已支付', color: '#1565c0', bg: '#e3f2fd'},
+            confirmed: {text: '商家处理中', color: '#6a1b9a', bg: '#f3e5f5'},
+            shipped: {text: '确认收货中', color: '#2e7d32', bg: '#e8f5e9'},
+            completed: {text: '已完成', color: '#666', bg: '#f5f5f5'},
+            cancelled: {text: '已取消', color: '#999', bg: '#eee'}
+        };
+        c.innerHTML = orders.map(o => {
+            const s = statusMap[o.status] || {text: o.status, color: '#999', bg: '#f5f5f5'};
+            return `<div class="cart-item-card" onclick="showOrderDetail('${o.order_no}','${type}')" style="cursor:pointer;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span style="font-weight:bold;font-size:13px;">${esc(o.product_name)}</span><span style="padding:2px 8px;border-radius:10px;font-size:11px;background:${s.bg};color:${s.color};">${s.text}</span></div><div style="font-size:12px;color:#999;">¥${o.total_amount.toFixed(2)} | x${o.quantity} | ${(o.created_at || '').substring(0, 16)}</div><div style="font-size:11px;color:#bbb;">${o.order_no}</div></div>`;
+        }).join('');
+    }
+
+    async function showOrderDetail(orderNo, type) {
+        const res = await fetch(`/api/order/detail/${orderNo}`);
+        const data = await res.json();
+        const order = data.data;
+        order.product_image = data.product_image;
+        showOrderDetailModal(order, type);
+    }
+
+    async function showOrderDetailModal(order, type) {
+        const isBuyer = type === 'buy';
+        const sm = {
+            pending: '待付款', paid: '已支付', confirmed: '商家处理中',
+            shipped: '确认收货中', completed: '已完成', cancelled: '已取消',
+            pending_cancel: '撤销中'
+        };
+
+        // 获取时间线
+        const logsRes = await fetch(`/api/order/${order.order_no}/logs`);
+        const logsData = await logsRes.json();
+
+        const actionNames = {
+            ordered: '下单', paid: '已支付', confirmed: '商家确认',
+            shipped: '处理完成', completed: '已确认收货', cancelled: '已取消',
+            pending_cancel: '撤销中'
+        };
+
+        console.log('sm[order.status]:', sm[order.status], 'order.status:', order.status);
+
+        let timeline = '';
+        if (logsData.success && logsData.data.length > 0) {
+            timeline = logsData.data.map(l => `
+            <div style="display:flex;gap:8px;align-items:center;padding:4px 0;">
+                <span style="color:#667eea;">●</span>
+                <span style="font-size:13px;">${actionNames[l.Action] || l.Action}</span>
+                <span style="font-size:11px;color:#999;">${formatChatTime(l.CreatedAt)}</span>
+            </div>
+        `).join('');
+        }
+
+        // 商品卡片
+        const productCard = `
+        <div onclick="window.open('/item/${order.product_uid}','_blank');"
+            style="cursor:pointer;background:var(--bg-card,#f9f9f9);border-radius:10px;padding:12px;margin-bottom:10px;display:flex;gap:12px;align-items:center;">
+            <div style="width:60px;height:60px;border-radius:8px;background-image:url('${order.product_image || ''}');background-size:cover;background-position:center;flex-shrink:0;"></div>
+            <div style="flex:1;min-width:0;">
+                <div style="font-weight:bold;font-size:14px;">${esc(order.product_name)}</div>
+                <div style="font-size:13px;color:var(--text-secondary,#999);">x${order.quantity} | ¥${order.price}</div>
+            </div>
+        </div>`;
+
+        let btns = '';
+        if (isBuyer) {
+            if (order.status === 'pending') {
+                btns += `<button onclick="this.closest('div[style*=fixed]').remove();payOrder('${order.order_no}')" style="padding:8px 20px;background:#4caf50;color:#fff;border:none;border-radius:6px;cursor:pointer;">付款</button>`;
+                btns += `<button onclick="this.closest('div[style*=fixed]').remove();cancelOrder('${order.order_no}')" style="padding:8px 20px;background:#999;color:#fff;border:none;border-radius:6px;cursor:pointer;">取消</button>`;
+            } else if (order.status === 'shipped') {
+                btns += `<button onclick="this.closest('div[style*=fixed]').remove();confirmOrder('${order.order_no}')" style="padding:8px 20px;background:#667eea;color:#fff;border:none;border-radius:6px;cursor:pointer;">确认收货</button>`;
+            } else if (order.status === 'pending_cancel') {
+                // 两个按钮都显示，后端会校验权限
+                btns += `<button onclick="this.closest('div[style*=fixed]').remove();cancelCancelOrder('${order.order_no}')" style="padding:8px 20px;background:#ff9800;color:#fff;border:none;border-radius:6px;cursor:pointer;">取消撤销</button>`;
+                btns += `<button onclick="this.closest('div[style*=fixed]').remove();approveCancel('${order.order_no}')" style="padding:8px 20px;background:#4caf50;color:#fff;border:none;border-radius:6px;cursor:pointer;">同意撤销</button>`;
+            }
+            if (['paid', 'confirmed', 'shipped'].includes(order.status)) {
+                btns += `<button onclick="this.closest('div[style*=fixed]').remove();requestCancel('${order.order_no}')" style="padding:8px 20px;background:#f44;color:#fff;border:none;border-radius:6px;cursor:pointer;">申请撤销</button>`;
+            }
+        } else {
+            if (order.status === 'paid') {
+                btns += `<button onclick="this.closest('div[style*=fixed]').remove();confirmSellerOrder('${order.order_no}')" style="padding:8px 20px;background:#667eea;color:#fff;border:none;border-radius:6px;cursor:pointer;">确认订单</button>`;
+            } else if (order.status === 'confirmed') {
+                btns += `<button onclick="this.closest('div[style*=fixed]').remove();completeSellerOrder('${order.order_no}')" style="padding:8px 20px;background:#4caf50;color:#fff;border:none;border-radius:6px;cursor:pointer;">处理完成</button>`;
+            } else if (order.status === 'pending_cancel') {
+                // 两个按钮都显示，后端会校验权限
+                btns += `<button onclick="this.closest('div[style*=fixed]').remove();cancelCancelOrder('${order.order_no}')" style="padding:8px 20px;background:#ff9800;color:#fff;border:none;border-radius:6px;cursor:pointer;">取消撤销</button>`;
+                btns += `<button onclick="this.closest('div[style*=fixed]').remove();approveCancel('${order.order_no}')" style="padding:8px 20px;background:#4caf50;color:#fff;border:none;border-radius:6px;cursor:pointer;">同意撤销</button>`;
+            }
+            if (['paid', 'confirmed', 'shipped'].includes(order.status)) {
+                btns += `<button onclick="this.closest('div[style*=fixed]').remove();requestCancel('${order.order_no}')" style="padding:8px 20px;background:#f44;color:#fff;border:none;border-radius:6px;cursor:pointer;">申请撤销</button>`;
+            }
+        }
+
+        const contactBtn = `<button onclick="this.closest('div[style*=fixed]').remove();openChatWithUser(${isBuyer ? order.seller_id : order.buyer_id},'${order.product_uid}')" style="padding:8px 20px;background:#ff9800;color:#fff;border:none;border-radius:6px;cursor:pointer;">联系${isBuyer ? '卖家' : '买家'}</button>`;
+
+        const o = document.createElement('div');
+        o.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:flex;justify-content:center;align-items:center;z-index:10001;';
+        o.innerHTML = `
+        <div style="background:var(--bg-card,white);border-radius:16px;padding:30px;width:500px;max-height:80vh;overflow-y:auto;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:15px;">
+                <h3>📋 订单详情</h3>
+                <button onclick="this.closest('div[style*=fixed]').remove();loadMyOrders();" style="color: var(--text-primary, #333);background:none;border:none;font-size:22px;cursor:pointer;">✕</button>
+            </div>
+            ${productCard}
+            <div style="margin-bottom:8px;"><b>订单号:</b> ${order.order_no}</div>
+            <div style="margin-bottom:8px;"><b>总价:</b> <span style="color:#f44;font-size:18px;">¥${order.total_amount.toFixed(2)}</span></div>
+            <div style="margin-bottom:8px;"><b>收货人:</b> ${esc(order.receiver || '')} - ${esc(order.phone || '')}</div>
+            <div style="margin-bottom:8px;"><b>地址:</b> ${esc(order.address || '')}</div>
+            <div style="margin-bottom:8px;"><b>状态:</b> ${sm[order.status] || order.status}</div>
+            <div style="margin:12px 0;"><b>订单进度</b></div>
+            <div>${timeline}</div>
+            <div style="display:flex;gap:8px;margin-top:15px;flex-wrap:wrap;">${btns}${contactBtn}</div>
+        </div>`;
+        o.addEventListener('click', function (e) {
+            if (e.target === o) {
+                o.remove();
+                loadMyOrders();
+            }
+        });
+        document.body.appendChild(o);
+
+    }
+
+    async function requestCancel(orderNo) {
+        const reason = prompt('请输入撤销原因：');
+        if (!reason) return;
+        const res = await fetch(`/api/order/${orderNo}/request-cancel`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({reason})
+        });
+        const data = await res.json();
+        showToast(data.message || '已发起撤销');
+        loadMyOrders();
+    }
+
+    async function approveCancel(orderNo) {
+        if (!confirm('同意撤销订单？')) return;
+        const res = await fetch(`/api/order/${orderNo}/approve-cancel`, {method: 'POST'});
+        const data = await res.json();
+        showToast(data.message || '已同意撤销');
+        loadMyOrders();
+    }
+
+    async function cancelCancelOrder(orderNo) {
+        const res = await fetch(`/api/order/${orderNo}/cancel-request`, {method: 'POST'});
+        const data = await res.json();
+        showToast(data.message || '已恢复');
+        loadMyOrders();
+    }
+
+    async function payOrder(no) {
+        if (!confirm('确认支付？')) return;
+        const r = await fetch(`/api/order/${no}/pay`, {method: 'POST'}), d = await r.json();
+        showToast(d.message);
+        if (d.success) {
+            const modal = document.querySelector('.order-modal')?.closest('div[style*="fixed"]');
+            if (modal) modal.remove();
+            loadMyOrders();
+        }
+    }
+
+    async function cancelOrder(no) {
+        if (!confirm('确认取消？')) return;
+        await fetch(`/api/order/${no}/cancel`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({reason: '买家取消'})
+        });
+        const modal = document.querySelector('.order-modal')?.closest('div[style*="fixed"]');
+        if (modal) modal.remove();
+        showToast('已取消');
+        loadMyOrders();
+    }
+
+    async function confirmOrder(no) {
+        if (!confirm('确认已收货？')) return;
+        await fetch(`/api/order/${no}/confirm`, {method: 'POST'});
+        const modal = document.querySelector('.order-modal')?.closest('div[style*="fixed"]');
+        if (modal) modal.remove();
+        showToast('已确认收货');
+        loadMyOrders();
+    }
+
+    async function confirmSellerOrder(no) {
+        await fetch(`/api/order/${no}/seller-confirm`, {method: 'POST'});
+        const modal = document.querySelector('.order-modal')?.closest('div[style*="fixed"]');
+        if (modal) modal.remove();
+        showToast('已确认');
+        loadMyOrders();
+    }
+
+    async function completeSellerOrder(no) {
+        await fetch(`/api/order/${no}/seller-complete`, {method: 'POST'});
+        const modal = document.querySelector('.order-modal')?.closest('div[style*="fixed"]');
+        if (modal) modal.remove();
+        showToast('处理完成');
+        loadMyOrders();
+    }
+
+    async function cancelSellerOrder(no) {
+        const reason = prompt('请输入撤销原因：');
+        if (!reason) return;
+        await fetch(`/api/order/${no}/cancel`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({reason})
+        });
+        const modal = document.querySelector('.order-modal')?.closest('div[style*="fixed"]');
+        if (modal) modal.remove();
+        showToast('已撤销');
+        loadMyOrders();
+    }
+
+    // ========== 我的商品 ==========
+    async function loadMyProducts() {
+        // 已通过商品
+        const res = await fetch('/api/seller/products?page=1&limit=100&status=approved');
+        const data = await res.json();
+        if (data.success) renderMyProducts(data.data);
+
+        // 审核中商品
+        const auditRes = await fetch('/api/seller/audits');
+        const auditData = await auditRes.json();
+        if (auditData.success) renderAuditProducts(auditData.data);
+    }
+
+    function renderMyProducts(products) {
+        const c = document.getElementById('myProductList');
+        if (!c) return;
+        if (!products || !products.length) {
+            c.innerHTML = '<p style="color:#999;text-align:center;padding:40px;">暂无商品</p>';
+            return;
+        }
+        const m = {pending: '⏳ 审核中', approved: '✅ 已通过', rejected: '❌ 未通过', draft: '📝 草稿'};
+        c.innerHTML = products.map(p => `<div style="display:flex;gap:15px;padding:15px 0;border-bottom:1px solid var(--border-color,#f0f0f0);align-items:center;"><div style="width:80px;height:80px;border-radius:8px;background:#f0f0f0;flex-shrink:0;background-image:url('${p.image || ''}');background-size:cover;background-position:center;"></div><div style="flex:1;min-width:0;"><div style="font-weight:bold;">${esc(p.name)}</div><div style="font-size:13px;color:#999;">¥${p.price} | ${p.pingtai} | 库存:${p.stock} | 👁 ${p.view_count}</div><div style="font-size:12px;">${m[p.status] || p.status} ${p.reject_reason ? `<span style="color:#c62828;">- ${esc(p.reject_reason)}</span>` : ''}</div></div><div style="display:flex;gap:6px;flex-shrink:0;"><button onclick="window.open('/item/${p.uid}','_blank')" style="padding:4px 12px;border:1px solid #667eea;background:white;color:#667eea;border-radius:6px;cursor:pointer;font-size:12px;">查看</button><button onclick="editProduct('${p.uid}')" style="padding:4px 12px;border:1px solid #ff9800;background:white;color:#ff9800;border-radius:6px;cursor:pointer;font-size:12px;">编辑</button><button onclick="deleteProduct('${p.uid}')" style="padding:4px 12px;border:1px solid #f44;background:white;color:#f44;border-radius:6px;cursor:pointer;font-size:12px;">删除</button></div></div>`).join('');
+    }
+
+    function renderAuditProducts(products) {
+        const c = document.getElementById('auditProductList');
+        if (!c) return;
+        if (!products.length) {
+            c.innerHTML = '<p style="color:#999;text-align:center;padding:20px;">暂无审核中的商品</p>';
+            return;
+        }
+        const m = {pending: '⏳ 审核中', rejected: '❌ 未通过', draft: '📝 草稿'};
+        c.innerHTML = products.map(p => `
+        <div style="display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border-color,#f0f0f0);align-items:center;">
+            <div style="width:60px;height:60px;border-radius:8px;background:#f0f0f0;flex-shrink:0;background-image:url('${p.image || ''}');background-size:cover;background-position:center;"></div>
+            <div style="flex:1;min-width:0;">
+                <div style="font-weight:bold;">${esc(p.name)}</div>
+                <div style="font-size:12px;color:#999;">¥${p.price} | ${p.created_at}</div>
+                <div style="font-size:12px;">${m[p.status]} ${p.reject_reason ? `<span style="color:#c62828;">- ${esc(p.reject_reason)}</span>` : ''}</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+                <button onclick="editAuditProduct(${p.id})" style="padding:4px 10px;border:1px solid #ff9800;background:white;color:#ff9800;border-radius:4px;cursor:pointer;font-size:11px;">编辑</button>
+                <button onclick="deleteAuditProduct(${p.id})" style="padding:4px 10px;border:1px solid #f44;background:white;color:#f44;border-radius:4px;cursor:pointer;font-size:11px;">删除</button>
+            </div>
+        </div>
+    `).join('');
+    }
+
+    async function deleteAuditProduct(id) {
+        if (!confirm('确定删除？')) return;
+        await fetch(`/api/seller/audit/${id}`, {method: 'DELETE'});
+        showToast('已删除');
+        loadMyProducts();
+    }
+
+    async function editAuditProduct(id) {
+        const res = await fetch(`/api/seller/audit/${id}`);
+        const data = await res.json();
+        if (!data.success) return alert('获取失败');
+        const p = data.data;
+
+        editImages = [...(p.images || [])];
+        selectedEditCategories = [...(p.categories || [])];
+
+        const o = document.createElement('div');
+        o.className = 'audit-overlay';
+        o.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:flex;justify-content:center;align-items:center;z-index:10001;';
+        o.innerHTML = `
+        <div style="background:var(--bg-card,white);border-radius:16px;padding:30px;width:600px;max-height:85vh;overflow-y:auto;">
+            <h3>✏️ 编辑审核商品</h3>
+            <div><label>名称</label><input id="editName" value="${esc(p.name)}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;"></div>
+            <div><label>价格</label><input id="editPrice" type="number" step="0.01" value="${p.price}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;"></div>
+            <div><label>平台</label><select id="editPingtai" onchange="toggleEditPingtai()" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;">
+                <option value="自营" ${p.pingtai === '自营' ? 'selected' : ''}>自营</option>
+                <option value="第三方" ${p.pingtai === '第三方' ? 'selected' : ''}>第三方</option>
+            </select></div>
+            <div id="editStockField" style="${p.pingtai === '第三方' ? 'display:none' : ''}"><label>库存</label><input id="editStock" type="number" value="${p.stock || 1}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;"></div>
+            <div id="editUrlField" style="${p.pingtai === '自营' ? 'display:none' : ''}"><label>链接</label><input id="editUrl" value="${esc(p.url || '')}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;"></div>
+            <div><label>分类</label><input id="editCategoryInput" placeholder="搜索分类..." oninput="searchEditCategories(this.value)" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;"><div id="editCategorySuggestions"></div><div id="editCategorySelected"></div></div>
+            <div><label>图片</label><div id="editImagePreview"></div><label>📷<input type="file" accept="image/*" multiple hidden onchange="uploadEditImages(this)"></label></div>
+            <div><label>描述</label><textarea id="editDescription" rows="3" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;">${esc(p.description || '')}</textarea></div>
+            <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:15px;">
+                <button onclick="this.closest('div[style*=fixed]').remove()" style="padding:10px 30px;background:#f5f5f5;border:none;border-radius:8px;cursor:pointer;">取消</button>
+                <button onclick="submitAuditEdit(${p.id})" style="padding:10px 30px;background:#667eea;color:#fff;border:none;border-radius:8px;cursor:pointer;">提交修改</button>
+            </div>
+        </div>`;
+        document.body.appendChild(o);
+        renderEditImages();
+        renderEditCategorySelected();
+    }
+
+    async function submitAuditEdit(id) {
+        const name = document.getElementById('editName').value.trim();
+        const price = parseFloat(document.getElementById('editPrice').value);
+        const pingtai = document.getElementById('editPingtai').value;
+        if (!name || !price) return alert('请填写名称和价格');
+
+        new SliderCaptcha({
+            type: 'audit_edit',
+            onSuccess: async () => {
+                const body = {
+                    name, price, pingtai,
+                    categories: selectedEditCategories,
+                    images: editImages,
+                    description: document.getElementById('editDescription').value,
+                };
+                if (pingtai === '自营') body.stock = parseInt(document.getElementById('editStock').value) || 1;
+                else body.url = document.getElementById('editUrl').value;
+
+                const res = await fetch(`/api/seller/audit/${id}`, {
+                    method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+                });
+                const data = await res.json();
+                if (data.success) {
+                    const overlay = document.querySelector('.audit-overlay');
+                    if (overlay) overlay.remove();
+                    showToast('已提交审核');
+                    loadMyProducts();
+                } else {
+                    showToast(data.message || '修改失败');
+                }
+            },
+            onFail: () => showToast('验证失败'),
+            onClose: () => {
+            }
+        });
+    }
+
+    async function deleteProduct(uid) {
+        if (!confirm('确定删除？')) return;
+        const res = await fetch(`/api/seller/product/${uid}`, {method: 'DELETE'});
+        const data = await res.json();
+        if (data.success) {
+            showToast('删除成功');
+            loadMyProducts();
+        } else showToast(data.message || '删除失败');
+    }
+
+    // 编辑商品
+    async function editProduct(uid) {
+        const r = await fetch(`/api/seller/product/${uid}`), d = await r.json();
+        if (!d.success) return alert('获取失败');
+        const p = d.data;
+        editImages = [...(p.images || [])];
+        selectedEditCategories = [...(p.categories || [])];
+        const o = document.createElement('div');
+        o.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:flex;justify-content:center;align-items:center;z-index:10001;';
+        o.innerHTML = `<div style="background:white;border-radius:16px;padding:30px;width:600px;max-height:85vh;overflow-y:auto;"><div style="display:flex;justify-content:space-between;margin-bottom:20px;"><h3>✏️ 编辑商品</h3><button onclick="this.closest('div[style*=fixed]').remove()" style="background:none;border:none;font-size:24px;cursor:pointer;">✕</button></div><div style="margin-bottom:15px;"><label>商品名称 *</label><input id="editName" value="${esc(p.name)}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;"></div><div style="margin-bottom:15px;"><label>价格 *</label><input id="editPrice" type="number" step="0.01" value="${p.price}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;"></div><div style="margin-bottom:15px;"><label>平台类型</label><select id="editPingtai" onchange="toggleEditPingtai()" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;"><option value="自营" ${p.pingtai === '自营' ? 'selected' : ''}>自营</option><option value="第三方" ${p.pingtai === '第三方' ? 'selected' : ''}>第三方</option></select></div><div id="editStockField" style="margin-bottom:15px;${p.pingtai === '第三方' ? 'display:none' : ''}"><label>库存</label><input id="editStock" type="number" value="${p.stock || 1}" min="1" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;"></div><div id="editUrlField" style="margin-bottom:15px;${p.pingtai === '自营' ? 'display:none' : ''}"><label>商品链接</label><input id="editUrl" value="${esc(p.url || '')}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;"></div><div style="margin-bottom:15px;"><label>分类</label><input id="editCategoryInput" placeholder="搜索或输入分类..." oninput="searchEditCategories(this.value)" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;margin-bottom:6px;"><div id="editCategorySuggestions" style="max-height:120px;overflow-y:auto;border:1px solid #ddd;border-radius:6px;display:none;"></div><div id="editCategorySelected" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;"></div></div><div style="margin-bottom:15px;"><label>图片（最多9张）</label><div id="editImagePreview" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;"></div><label style="padding:6px 16px;background:#667eea;color:white;border-radius:6px;cursor:pointer;">📷 上传图片<input type="file" accept="image/*" multiple hidden onchange="uploadEditImages(this)"></label></div><div style="margin-bottom:15px;"><label>描述</label><textarea id="editDescription" rows="4" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;">${esc(p.description || '')}</textarea></div><div style="display:flex;gap:10px;justify-content:flex-end;"><button onclick="submitEdit('${uid}',false)" style="padding:10px 30px;background:#fff;color:#667eea;border:1px solid #667eea;border-radius:8px;cursor:pointer;">保存草稿</button><button onclick="submitEdit('${uid}',true)" style="padding:10px 30px;background:#667eea;color:white;border:none;border-radius:8px;cursor:pointer;">提交审核</button></div></div>`;
+        document.body.appendChild(o);
+        renderEditImages();
+        renderEditCategorySelected();
+    }
+
+    function searchEditCategories(query) {
+        const c = document.getElementById('editCategorySuggestions');
+        if (!c) return;
+        if (!query) {
+            c.style.display = 'none';
+            return;
+        }
+        fetch('/api/search/filters?keyword=').then(r => r.json()).then(d => {
+            if (!d.success) return;
+            const all = (d.categories || []).filter(x => x.toLowerCase().includes(query.toLowerCase()) && !selectedEditCategories.includes(x));
+            c.innerHTML = all.length ? all.map(x => `<div onclick="selectEditCategory('${esc(x)}')" style="padding:6px 10px;cursor:pointer;border-bottom:1px solid #f0f0f0;">${esc(x)}</div>`).join('') : `<div onclick="addEditCategory('${esc(query)}')" style="padding:8px;color:#999;cursor:pointer;">➕ 添加: ${esc(query)}</div>`;
+            c.style.display = 'block';
+        });
+    }
+
+    function addEditCategory(cat) {
+        if (!cat || !cat.trim()) return;
+        selectedEditCategories.push(cat.trim());
+        renderEditCategorySelected();
+        document.getElementById('editCategoryInput').value = '';
+        document.getElementById('editCategorySuggestions').style.display = 'none';
+    }
+
+    function selectEditCategory(cat) {
+        if (!selectedEditCategories.includes(cat)) {
+            selectedEditCategories.push(cat);
+            renderEditCategorySelected();
+        }
+        document.getElementById('editCategoryInput').value = '';
+        document.getElementById('editCategorySuggestions').style.display = 'none';
+    }
+
+    function renderEditCategorySelected() {
+        const c = document.getElementById('editCategorySelected');
+        if (!c) return;
+        c.innerHTML = selectedEditCategories.map((x, i) => `<span style="padding:4px 10px;border-radius:12px;background:#667eea;color:#fff;font-size:12px;">${esc(x)} <span onclick="selectedEditCategories.splice(${i},1);renderEditCategorySelected()" style="cursor:pointer;">✕</span></span>`).join('');
+    }
+
+    function uploadEditImages(input) {
+        Array.from(input.files).forEach(f => {
+            if (!f.type.startsWith('image/')) return;
+            if (editImages.length >= 9) {
+                alert('最多9张');
+                return;
+            }
+            const fd = new FormData();
+            fd.append('image', f);
+            fetch('/api/upload/image', {method: 'POST', body: fd}).then(r => r.json()).then(d => {
+                if (d.success) {
+                    editImages.push(d.url);
+                    renderEditImages();
+                }
+            });
+        });
+    }
+
+    function renderEditImages() {
+        const c = document.getElementById('editImagePreview');
+        if (!c) return;
+        c.innerHTML = editImages.map((img, i) => `<div style="position:relative;width:60px;height:60px;border-radius:6px;background-image:url('${img}');background-size:cover;"><span onclick="editImages.splice(${i},1);renderEditImages()" style="position:absolute;top:-6px;right:-6px;background:#f44;color:#fff;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:10px;">✕</span></div>`).join('');
+    }
+
+    function toggleEditPingtai() {
+        const p = document.getElementById('editPingtai').value;
+        document.getElementById('editStockField').style.display = p === '自营' ? 'block' : 'none';
+        document.getElementById('editUrlField').style.display = p === '第三方' ? 'block' : 'none';
+    }
+
+    async function submitEdit(uid, isSubmit) {
+        if (isSubmitting) return;
+        new SliderCaptcha({
+            type: 'edit',
+            onSuccess: () => doSubmitEdit(uid, isSubmit),
+            onFail: () => showToast('验证失败'),
+            onClose: () => {
+            }
+        });
+    }
+
+    async function doSubmitEdit(uid, isSubmit) {
+        isSubmitting = true;
+        const name = document.getElementById('editName').value.trim(),
+            price = parseFloat(document.getElementById('editPrice').value),
+            pingtai = document.getElementById('editPingtai').value;
+        if (!name || !price) {
+            isSubmitting = false;
+            return alert('请填写名称和价格');
+        }
+        const body = {
+            name,
+            price,
+            pingtai,
+            categories: selectedEditCategories,
+            images: editImages,
+            description: document.getElementById('editDescription').value,
+            is_draft: !isSubmit
+        };
+        if (pingtai === '自营') body.stock = parseInt(document.getElementById('editStock').value) || 1; else body.url = document.getElementById('editUrl').value;
+        const res = await fetch(`/api/seller/product/${uid}`, {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(body)
+        }), data = await res.json();
+        if (data.success) {
+            const overlay = document.getElementById('editName')?.closest('div[style*="fixed"]');
+            if (overlay) overlay.remove();
+            loadMyProducts();
+            showToast(isSubmit ? '已提交审核' : '已保存草稿');
+        } else showToast(data.message || '修改失败');
+        isSubmitting = false;
+    }
+
+    // 发布商品
+    function showPublishForm() {
+        publishImages = [];
+        selectedPublishCategories = [];
+        const o = document.createElement('div');
+        o.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:flex;justify-content:center;align-items:center;z-index:10001;';
+        o.innerHTML = `<div style="background:white;border-radius:16px;padding:30px;width:600px;max-height:85vh;overflow-y:auto;"><div style="display:flex;justify-content:space-between;margin-bottom:20px;"><h3>📦 发布商品</h3><button onclick="this.closest('div[style*=fixed]').remove()" style="background:none;border:none;font-size:24px;cursor:pointer;">✕</button></div><div style="margin-bottom:15px;"><label>商品名称 *</label><input id="publishName" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;"></div><div style="margin-bottom:15px;"><label>价格 *</label><input id="publishPrice" type="number" step="0.01" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;"></div><div style="margin-bottom:15px;"><label>平台类型 *</label><select id="publishPingtai" onchange="togglePingtaiFields()" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;"><option value="自营">自营</option><option value="第三方">第三方</option></select></div><div id="stockField" style="margin-bottom:15px;"><label>库存</label><input id="publishStock" type="number" value="1" min="1" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;"></div><div id="urlField" style="margin-bottom:15px;display:none;"><label>商品链接</label><input id="publishUrl" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;"></div><div style="margin-bottom:15px;"><label>分类</label><input id="publishCategoryInput" placeholder="搜索或输入分类..." oninput="searchPublishCategories(this.value)" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;margin-bottom:6px;"><div id="publishCategorySuggestions" style="max-height:120px;overflow-y:auto;border:1px solid #ddd;border-radius:6px;display:none;"></div><div id="publishCategorySelected" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;"></div></div><div style="margin-bottom:15px;"><label>图片（最多9张）</label><div id="publishImagePreview" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;"></div><label style="padding:6px 16px;background:#667eea;color:white;border-radius:6px;cursor:pointer;">📷 上传图片<input type="file" accept="image/*" multiple hidden onchange="uploadPublishImages(this)"></label></div><div style="margin-bottom:15px;"><label>描述</label><textarea id="publishDescription" rows="4" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;"></textarea></div><div style="display:flex;gap:10px;justify-content:flex-end;"><button onclick="submitPublish(false)" style="padding:10px 30px;background:#fff;color:#667eea;border:1px solid #667eea;border-radius:8px;cursor:pointer;">保存草稿</button><button onclick="submitPublish(true)" style="padding:10px 30px;background:#667eea;color:white;border:none;border-radius:8px;cursor:pointer;">提交审核</button></div></div>`;
+        document.body.appendChild(o);
+        loadPublishCategories();
+    }
+
+    function searchPublishCategories(query) {
+        const c = document.getElementById('publishCategorySuggestions');
+        if (!c) return;
+        if (!query) {
+            c.style.display = 'none';
+            return;
+        }
+        fetch('/api/search/filters?keyword=').then(r => r.json()).then(d => {
+            if (!d.success) return;
+            const all = (d.categories || []).filter(x => x.toLowerCase().includes(query.toLowerCase()) && !selectedPublishCategories.includes(x));
+            c.innerHTML = all.length ? all.map(x => `<div onclick="selectPublishCategory('${esc(x)}')" style="padding:6px 10px;cursor:pointer;">${esc(x)}</div>`).join('') : `<div onclick="addNewPubCategory('${esc(query)}')" style="padding:8px;color:#999;cursor:pointer;">➕ 添加: ${esc(query)}</div>`;
+            c.style.display = 'block';
+        });
+    }
+
+    function addNewPubCategory(cat) {
+        if (!cat || !cat.trim()) return;
+        selectedPublishCategories.push(cat.trim());
+        renderPublishSelected();
+        document.getElementById('publishCategoryInput').value = '';
+        document.getElementById('publishCategorySuggestions').style.display = 'none';
+    }
+
+    function selectPublishCategory(cat) {
+        if (!selectedPublishCategories.includes(cat)) {
+            selectedPublishCategories.push(cat);
+            renderPublishSelected();
+        }
+        document.getElementById('publishCategoryInput').value = '';
+        document.getElementById('publishCategorySuggestions').style.display = 'none';
+    }
+
+    function renderPublishSelected() {
+        const c = document.getElementById('publishCategorySelected');
+        if (!c) return;
+        c.innerHTML = selectedPublishCategories.map((x, i) => `<span style="padding:4px 10px;border-radius:12px;background:#667eea;color:#fff;font-size:12px;">${esc(x)} <span onclick="selectedPublishCategories.splice(${i},1);renderPublishSelected()" style="cursor:pointer;opacity:0.7;">✕</span></span>`).join('');
+    }
+
+    async function loadPublishCategories() {
+        const r = await fetch('/api/active-keywords'), d = await r.json();
+        if (d.success) publishCategories = d.data.map(k => k.keyword);
+    }
+
+    function uploadPublishImages(input) {
+        Array.from(input.files).forEach(f => {
+            if (!f.type.startsWith('image/')) return;
+            if (publishImages.length >= 9) {
+                alert('最多9张');
+                return;
+            }
+            const fd = new FormData();
+            fd.append('image', f);
+            fetch('/api/upload/image', {method: 'POST', body: fd}).then(r => r.json()).then(d => {
+                if (d.success) {
+                    publishImages.push(d.url);
+                    renderPublishImages();
+                }
+            });
+        });
+    }
+
+    function renderPublishImages() {
+        const c = document.getElementById('publishImagePreview');
+        if (!c) return;
+        c.innerHTML = publishImages.map((img, i) => `<div style="position:relative;width:60px;height:60px;border-radius:6px;background-image:url('${img}');background-size:cover;"><span onclick="publishImages.splice(${i},1);renderPublishImages()" style="position:absolute;top:-6px;right:-6px;background:#f44;color:#fff;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:10px;">✕</span></div>`).join('');
+    }
+
+    function togglePingtaiFields() {
+        const p = document.getElementById('publishPingtai').value;
+        document.getElementById('stockField').style.display = p === '自营' ? 'block' : 'none';
+        document.getElementById('urlField').style.display = p === '第三方' ? 'block' : 'none';
+    }
+
+    let isSubmitting = false;
+
+    async function submitPublish(isSubmit) {
+        if (isSubmitting) return showToast('正在提交中');
+        const name = document.getElementById('publishName').value.trim(),
+            price = parseFloat(document.getElementById('publishPrice').value);
+        if (!name || !price) return alert('请填写名称和价格');
+        new SliderCaptcha({
+            type: 'publish',
+            onSuccess: () => doSubmitPublish(isSubmit),
+            onFail: () => showToast('验证失败'),
+            onClose: () => {
+            }
+        });
+    }
+
+    async function doSubmitPublish(isSubmit) {
+        isSubmitting = true;
+        document.querySelectorAll('.publish-overlay button').forEach(b => b.disabled = true);
+        const name = document.getElementById('publishName').value.trim(),
+            price = parseFloat(document.getElementById('publishPrice').value),
+            pingtai = document.getElementById('publishPingtai').value;
+        const body = {
+            name,
+            price,
+            pingtai,
+            categories: selectedPublishCategories,
+            images: publishImages,
+            description: document.getElementById('publishDescription').value,
+            is_draft: !isSubmit
+        };
+        if (pingtai === '自营') body.stock = parseInt(document.getElementById('publishStock').value) || 1; else body.url = document.getElementById('publishUrl').value;
+        const res = await fetch('/api/seller/publish', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(body)
+        }), data = await res.json();
+        if (data.success) {
+            const overlay = document.getElementById('publishName')?.closest('div[style*="fixed"]');
+            if (overlay) overlay.remove();
+            loadMyProducts();
+            showToast(isSubmit ? '已提交审核' : '已保存草稿');
+        } else {
+            showToast(data.message || '发布失败');
+            document.querySelectorAll('.publish-overlay button').forEach(b => b.disabled = false);
+        }
+        isSubmitting = false;
+    }
+
+    // ========== 下订单 ==========
+    async function showOrderModal(productUids) {
+        const uidList = productUids.split(',');
+        const addrRes = await fetch('/api/addresses'), addrData = await addrRes.json(), addresses = addrData.data || [],
+            hasAddr = addresses.length > 0;
+        if (hasAddr) selectedAddrId = addresses.find(a => a.is_default)?.id || addresses[0]?.id || 0;
+        let productsHtml = '', totalPrice = 0;
+        for (const uid of uidList) {
+            let qty = 1;
+            const cartItem = document.querySelector(`.cart-checkbox[data-uid="${uid}"]`)?.closest('.cart-item-card');
+            if (cartItem) qty = parseInt(cartItem.querySelector('input[type="text"]')?.value) || 1;
+            const itemRes = await fetch(`/v1/item/${uid}`), itemData = await itemRes.json();
+            if (!itemData.success) continue;
+            const p = itemData.data, maxStock = p.pingtai === '自营' ? (p.stock || 1) : 1;
+            totalPrice += p.price * qty;
+            productsHtml += `<div class="order-product-card" data-uid="${uid}" data-price="${p.price}" data-max="${maxStock}"><div style="display:flex;gap:12px;"><div style="width:80px;height:80px;border-radius:8px;background-image:url('${p.image || ''}');background-size:cover;background-position:center;flex-shrink:0;"></div><div style="flex:1;min-width:0;"><div style="font-weight:bold;">${esc(p.name)}</div><div style="font-size:13px;color:#999;">单价: ¥${p.price} | 库存: ${maxStock}</div><div style="display:flex;align-items:center;gap:0;margin-top:8px;"><button onclick="changeOrderQty(this,'${uid}',-1)" style="width:28px;height:28px;border:1px solid #ddd;background:#fff;border-radius:6px 0 0 6px;cursor:pointer;">−</button><input type="number" value="${qty}" min="1" max="${maxStock}" onchange="validateOrderQty(this,'${uid}')" style="width:60px;height:28px;text-align:center;border:1px solid #ddd;border-left:none;border-right:none;font-size:13px;"><button onclick="changeOrderQty(this,'${uid}',1)" style="width:28px;height:28px;border:1px solid #ddd;background:#fff;border-radius:0 6px 6px 0;cursor:pointer;">+</button><span style="margin-left:12px;color:#f44;font-weight:bold;" class="item-total">¥${(p.price * qty).toFixed(2)}</span></div></div></div></div>`;
+        }
+        const orderNo = 'ORD' + Date.now();
+        const overlay = document.createElement('div');
+        overlay.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:flex;justify-content:center;align-items:center;z-index:10001;';
+        overlay.innerHTML = `<div style="background:white;border-radius:16px;width:550px;max-height:80vh;display:flex;flex-direction:column;"><div style="padding:20px 24px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;"><h3>💰 确认订单</h3><button onclick="this.closest('div[style*=fixed]').remove()" style="background:none;border:none;font-size:22px;cursor:pointer;">✕</button></div><div style="padding:16px 24px;overflow-y:auto;flex:1;"><div style="font-size:13px;color:#999;">订单编号: ${orderNo}</div><div style="margin:12px 0;"><div style="font-weight:bold;font-size:14px;">📬 收货地址</div>${hasAddr ? `<div style="max-height:120px;overflow-y:auto;">${addresses.map((a, i) => `<div onclick="selectAddrCard(this,${a.id})" data-addr-id="${a.id}" style="padding:8px;border:2px solid ${a.id === selectedAddrId ? '#667eea' : '#e0e0e0'};border-radius:8px;margin-bottom:4px;cursor:pointer;font-size:13px;"><span style="font-weight:bold;">#${a.id}</span> ${esc(a.receiver)} - ${esc(a.phone)}<br><span style="color:#999;font-size:12px;">${esc(a.address)}</span></div>`).join('')}</div>` : '<p style="color:#f44;">暂无收货地址</p>'}<a href="/user/center#addresses" target="_blank" onclick="localStorage.setItem(\`userCenterPage\`,\`addresses\`)" style="font-size:12px;color:#667eea;">+ 管理收货地址</a></div><div><div style="font-weight:bold;font-size:14px;">📦 商品信息</div><div style="max-height:250px;overflow-y:auto;">${productsHtml}</div></div><div style="border-top:2px solid #eee;padding-top:12px;display:flex;justify-content:space-between;"><span>合计</span><span style="font-size:20px;color:#f44;font-weight:bold;" id="orderTotalPrice">¥${totalPrice.toFixed(2)}</span></div></div><div style="padding:16px 24px;border-top:1px solid #eee;flex-shrink:0;"><button onclick="confirmOrderSubmit('${productUids}')" style="width:100%;padding:12px;background:${hasAddr ? '#f44' : '#ccc'};color:#fff;border:none;border-radius:8px;font-size:16px;cursor:pointer;" ${!hasAddr ? 'disabled' : ''}>${hasAddr ? '确认下单' : '请先添加地址'}</button></div></div>`;
+        document.body.appendChild(overlay);
+    }
+
+    function changeOrderQty(btn, uid, delta) {
+        const card = btn.closest('.order-product-card'), input = card.querySelector('input'),
+            max = parseInt(card.getAttribute('data-max'));
+        let val = Math.max(1, Math.min(max, (parseInt(input.value) || 1) + delta));
+        input.value = val;
+        updateOrderTotal(card);
+    }
+
+    function validateOrderQty(input, uid) {
+        const card = input.closest('.order-product-card'), max = parseInt(card.getAttribute('data-max'));
+        let val = parseInt(input.value) || 1;
+        if (val < 1) val = 1;
+        if (val > max) val = max;
+        input.value = val;
+        updateOrderTotal(card);
+    }
+
+    function updateOrderTotal(card) {
+        const price = parseFloat(card.getAttribute('data-price')),
+            qty = parseInt(card.querySelector('input').value) || 1;
+        card.querySelector('.item-total').textContent = '¥' + (price * qty).toFixed(2);
+        let total = 0;
+        document.querySelectorAll('.order-product-card').forEach(c => {
+            const p = parseFloat(c.getAttribute('data-price')), q = parseInt(c.querySelector('input').value) || 1;
+            total += p * q;
+        });
+        document.getElementById('orderTotalPrice').textContent = '¥' + total.toFixed(2);
+    }
+
+    async function confirmOrderSubmit(productUids) {
+        new SliderCaptcha({
+            type: 'order',
+            onSuccess: () => doConfirmOrderSubmit(productUids),
+            onFail: () => showToast('验证失败'),
+            onClose: () => {
+            }
+        });
+    }
+
+    async function doConfirmOrderSubmit(productUids) {
+        const addrRes = await fetch('/api/addresses'), addrData = await addrRes.json(),
+            selected = addrData.data.find(a => a.id == selectedAddrId);
+        if (!selected) return alert('请选择地址');
+
+        const cards = document.querySelectorAll('.order-product-card');
+        let successCount = 0;
+        let failMsg = '';
+
+        for (const card of cards) {
+            const uid = card.getAttribute('data-uid'), qty = parseInt(card.querySelector('input').value) || 1;
+            const res = await fetch('/api/order/create', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    product_uid: uid, quantity: qty,
+                    receiver: selected.receiver, phone: selected.phone, address: selected.address
+                })
+            });
+            const d = await res.json();
+            if (d.success) {
+                successCount++;
+            } else {
+                failMsg = d.message;
+            }
+        }
+
+        document.querySelector('.order-modal')?.closest('div[style*="fixed"]')?.remove();
+
+        if (successCount > 0) {
+            showToast(`成功下单${successCount}件商品`);
+            loadCart && loadCart();
+            // 跳转到订单页
+            setTimeout(() => {
+                switchPage('orders');
+            }, 500);
+        } else {
+            showToast(failMsg || '下单失败');
+        }
+    }
+
+    // ========== 初始化 ==========
+    async function loadUnreadCount() {
+        try {
+            const r = await fetch('/api/messages/unread-count'), d = await r.json();
+            if (d.success && d.count > 0) {
+                const b = document.getElementById('msgBadge');
+                b.textContent = d.count > 99 ? '99+' : d.count;
+                b.style.display = 'inline-block';
+            }
+        } catch (e) {
+        }
+    }
+
+
+    document.querySelectorAll('.sidebar-menu li').forEach(li => li.addEventListener('click', () => switchPage(li.getAttribute('data-page'))));
+    document.getElementById('userAvatar').addEventListener('click', () => window.open('/user/center', '_blank'));
+    document.getElementById('userName').addEventListener('click', () => window.open('/user/center', '_blank'));
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+        await fetch('/api/logout', {method: 'POST'});
+        window.location.href = '/login';
+    });
+    const hash = window.location.hash, savedPage = localStorage.getItem('userCenterPage');
+    localStorage.removeItem('userCenterPage');
+    loadUserInfo();
+    loadUnreadCount();
+    if (hash === '#addresses' || savedPage === 'addresses') {
+        switchPage('addresses');
+    } else {
+        switchPage('profile');
+    }
+
+    if (hash === '#orders' || savedPage === 'orders') {
+        switchPage('orders');
+    }
+</script>
+</body>
+</html>

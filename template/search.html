@@ -1,0 +1,825 @@
+<!-- template/search.html -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>搜索结果 - 购物系统</title>
+    <link rel="icon" href="/static/favicon.ico" type="image/x-icon">
+    <script src="/static/js/theme.js"></script>
+    <script src="/static/js/background.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', Arial, sans-serif;
+            background: var(--bg-primary, #f5f5f5);
+            color: var(--text-primary, #333);
+            min-height: 100vh;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* ========== 顶部导航栏（和主页一致） ========== */
+        .header {
+            background: var(--header-bg, linear-gradient(135deg, #667eea 0%, #764ba2 100%));
+            color: white;
+            padding: 0;
+            box-shadow: 0 2px 10px var(--shadow-color, rgba(0, 0, 0, 0.15));
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            padding: 6px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* ========== 主内容区 ========== */
+        .main-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* ========== 搜索区域 ========== */
+        .search-section {
+            background: var(--bg-card, white);
+            border-radius: 16px;
+            padding: 20px 30px;
+            box-shadow: 0 2px 12px var(--shadow-color, rgba(0, 0, 0, 0.08));
+            margin-bottom: 15px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid var(--input-border, #e0e0e0);
+            border-radius: 25px;
+            font-size: 16px;
+            outline: none;
+            background: var(--input-bg, #fafafa);
+            color: var(--text-primary, #333);
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .search-btn {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        /* ========== 筛选栏 ========== */
+        .filter-bar {
+            background: var(--bg-card, white);
+            border-radius: 12px;
+            padding: 12px 20px;
+            margin-bottom: 12px;
+            box-shadow: 0 1px 6px var(--shadow-color, rgba(0, 0, 0, 0.06));
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-label {
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--text-primary, #333);
+        }
+
+        .filter-btn {
+            padding: 6px 16px;
+            border: 1px solid var(--border-color, #e0e0e0);
+            border-radius: 18px;
+            background: var(--bg-card, white);
+            color: var(--text-primary, #333);
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .filter-btn:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .filter-total {
+            margin-left: auto;
+            font-size: 13px;
+            color: var(--text-secondary, #999);
+        }
+
+        /* 筛选标签 */
+        .filter-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+            min-height: 24px;
+        }
+
+        .filter-tag {
+            padding: 4px 10px;
+            background: #e8eaf6;
+            border-radius: 12px;
+            font-size: 12px;
+            color: #5c6bc0;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .filter-tag .remove-tag {
+            cursor: pointer;
+            font-size: 14px;
+            color: #999;
+            transition: color 0.2s;
+        }
+
+        .filter-tag .remove-tag:hover {
+            color: #f44;
+        }
+
+        .clear-all-filters {
+            padding: 4px 10px;
+            background: none;
+            border: 1px solid #f44;
+            border-radius: 12px;
+            font-size: 12px;
+            color: #f44;
+            cursor: pointer;
+        }
+
+        .clear-all-filters:hover {
+            background: #f44;
+            color: white;
+        }
+
+        /* ========== 商品网格 ========== */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 1400px) {
+            .products-grid {
+                grid-template-columns: repeat(5, 1fr);
+            }
+        }
+
+        @media (max-width: 1100px) {
+            .products-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        @media (max-width: 800px) {
+            .products-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 500px) {
+            .products-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+            }
+        }
+
+        .product-card {
+            background: var(--bg-card, white);
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid var(--border-color, #f0f0f0);
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px var(--shadow-color, rgba(0, 0, 0, 0.12));
+            border-color: #667eea;
+        }
+
+        .product-image {
+            width: 100%;
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+        }
+
+        .product-info {
+            padding: 10px;
+        }
+
+        .product-name {
+            font-size: 13px;
+            color: var(--text-primary, #333);
+            line-height: 1.4;
+            height: 2.8em;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            margin-bottom: 8px;
+        }
+
+        .product-price {
+            font-size: 17px;
+            font-weight: bold;
+            color: #f44;
+            margin-bottom: 6px;
+        }
+
+        .product-sales {
+            font-size: 12px;
+            color: var(--text-secondary, #999);
+            margin-bottom: 6px;
+        }
+
+        .product-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            gap: 4px;
+        }
+
+        .product-shop {
+            color: var(--text-secondary, #666);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 50%;
+        }
+
+        .product-platform {
+            padding: 2px 7px;
+            border-radius: 10px;
+            font-size: 11px;
+            white-space: nowrap;
+            max-width: 50%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .product-platform.self-operated {
+            background: #e8f5e9;
+            color: var(--text-primary, #333);
+        }
+
+        .product-platform.third-party {
+            background: #ffebee;
+            color: var(--text-primary, #333);
+        }
+
+        /* ========== 分页 ========== */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            padding: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .pagination button {
+            padding: 8px 16px;
+            border: 1px solid var(--border-color, #e0e0e0);
+            border-radius: 8px;
+            background: var(--bg-card, white);
+            color: var(--text-primary, #333);
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .pagination button.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .pagination input {
+            width: 75px;
+            padding: 8px;
+            border: 1px solid var(--border-color, #e0e0e0);
+            border-radius: 8px;
+            text-align: center;
+            font-size: 14px;
+            background: var(--input-bg, #fafafa);
+            color: var(--text-primary, #333);
+            outline: none;
+        }
+
+        .pagination input:focus {
+            border-color: #667eea;
+        }
+
+        .pagination .page-info {
+            font-size: 14px;
+            color: var(--text-secondary, #999);
+        }
+
+        .pagination .btn-go {
+            padding: 8px 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        /* 无结果 */
+        .no-result {
+            text-align: center;
+            padding: 80px 20px;
+            color: var(--text-secondary, #999);
+            font-size: 16px;
+        }
+
+        /* ========== 筛选弹窗 ========== */
+        .filter-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10001;
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .filter-modal {
+            background: var(--bg-card, white);
+            border-radius: 16px;
+            width: 450px;
+            max-height: 70vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .filter-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px 15px;
+            border-bottom: 1px solid var(--border-color, #eee);
+        }
+
+        .filter-modal-header h3 {
+            font-size: 18px;
+            color: var(--text-primary, #333);
+        }
+
+        .filter-modal-close {
+            background: none;
+            border: none;
+            font-size: 22px;
+            cursor: pointer;
+            color: #999;
+            padding: 4px 8px;
+            border-radius: 50%;
+            transition: all 0.2s;
+        }
+
+        .filter-modal-close:hover {
+            background: var(--hover-bg, #f0f0f0);
+            color: #333;
+        }
+
+        .filter-modal-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px 24px;
+            max-height: 350px;
+        }
+
+        /* 可点击行 */
+        .filter-checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+            border-radius: 8px;
+            user-select: none;
+        }
+
+        .filter-checkbox-item:hover {
+            background: var(--hover-bg, #f5f5f5);
+        }
+
+        .filter-checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-right: 12px;
+            cursor: pointer;
+            accent-color: #667eea;
+            pointer-events: none;
+        }
+
+        .filter-checkbox-item label {
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--text-primary, #333);
+            flex: 1;
+            pointer-events: none;
+        }
+
+        /* 价格输入 */
+        .price-input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .price-input-group input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 2px solid var(--border-color, #e0e0e0);
+            border-radius: 10px;
+            font-size: 15px;
+            outline: none;
+            background: var(--input-bg, #fafafa);
+            color: var(--text-primary, #333);
+            width: 100%;
+        }
+
+        .price-input-group input:focus {
+            border-color: #667eea;
+        }
+
+        .price-input-group span {
+            font-size: 16px;
+            color: var(--text-secondary, #999);
+        }
+
+        .price-hint {
+            margin-top: 10px;
+            font-size: 12px;
+            color: var(--text-secondary, #999);
+        }
+
+        .filter-modal-footer {
+            display: flex;
+            gap: 8px;
+            padding: 15px 24px 20px;
+            border-top: 1px solid var(--border-color, #eee);
+            flex-wrap: wrap;
+        }
+
+        .filter-modal-footer button {
+            padding: 8px 16px;
+            border: 1px solid var(--border-color, #e0e0e0);
+            border-radius: 8px;
+            background: var(--bg-card, white);
+            color: var(--text-primary, #333);
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .filter-modal-footer button:hover {
+            border-color: #667eea;
+        }
+
+        .filter-modal-footer .btn-save {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            margin-left: auto;
+            padding: 8px 28px;
+            font-weight: bold;
+        }
+
+        .filter-modal-footer .btn-save:hover {
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+    </style>
+</head>
+<body>
+<!-- 顶部导航栏（和主页一致） -->
+<header class="header">
+    <div class="header-inner">
+        <div class="logo" onclick="window.open('/','_blank')">🛒 购物系统</div>
+        <div class="header-right">
+            <div class="user-info">
+                <span class="user-avatar" id="userAvatar" style="cursor:pointer;"
+                      onclick="window.open('/user/center','_blank')">U</span>
+                <span id="userName" style="cursor:pointer;" onclick="window.open('/user/center','_blank')">用户</span>
+                <button class="logout-btn" id="logoutBtn">退出登录</button>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- 主内容区 -->
+<div class="main-content">
+    <!-- 搜索区域 -->
+    <section class="search-section">
+        <div class="search-box">
+            <input type="text" class="search-input" id="searchInput" placeholder="搜索关键词..." autocomplete="off">
+            <button class="search-btn" id="searchBtn">🔍 搜索</button>
+        </div>
+    </section>
+
+    <!-- 筛选栏 -->
+    <div class="filter-bar">
+        <span class="filter-label">筛选：</span>
+        <button class="filter-btn" data-filter="category">📂 分类</button>
+        <button class="filter-btn" data-filter="shop">🏪 店铺</button>
+        <button class="filter-btn" data-filter="price">💰 价格</button>
+        <button class="filter-btn" data-filter="pingtai">🏷️ 平台</button>
+        <button class="filter-btn" data-filter="sort">📊 排序</button>
+        <span class="filter-total" id="filterTotal">加载中...</span>
+    </div>
+
+    <!-- 已选筛选标签 -->
+    <div class="filter-tags" id="filterTags"></div>
+
+    <!-- 商品网格 -->
+    <div class="products-grid" id="productsGrid"></div>
+
+    <!-- 分页 -->
+    <div class="pagination" id="pagination"></div>
+</div>
+
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const keyword = urlParams.get('keyword') || '';
+
+    let currentPage = 1, totalPages = 1, totalCount = 0, isLoading = false;
+    const pageLimit = 12;
+
+    let selectedShops = urlParams.getAll('shops') || [];
+    let selectedCategories = urlParams.getAll('categories') || [];
+    let selectedPingtais = [];
+    let priceMin = '', priceMax = '';
+    let sortBy = '', sortDir = 'DESC';
+
+    let allCategories = [], allShops = [], allPingtais = [], allMinPrice = 0, allMaxPrice = 0;
+
+    document.getElementById('searchInput').value = keyword;
+    document.getElementById('searchBtn').onclick = () => {
+        const kw = document.getElementById('searchInput').value.trim();
+        if (kw) window.open(`/search?keyword=${encodeURIComponent(kw)}`, '_blank');
+    };
+    document.getElementById('searchInput').onkeydown = e => {
+        if (e.key === 'Enter') { const k = e.target.value.trim(); if (k) window.open(`/search?keyword=${encodeURIComponent(k)}`, '_blank'); }
+    };
+
+    async function loadUserInfo() {
+        try { const r = await fetch('/api/user'), d = await r.json(); if (d.success) { document.getElementById('userName').textContent = d.data.nickname; document.getElementById('userAvatar').textContent = d.data.nickname.charAt(0); } } catch(e) {}
+    }
+    document.getElementById('logoutBtn').onclick = async () => { await fetch('/api/logout', { method: 'POST' }); window.location.href = '/login'; };
+
+    async function loadFilters() {
+        try {
+            const r = await fetch(`/api/search/filters?keyword=${encodeURIComponent(keyword)}`), d = await r.json();
+            if (d.success) {
+                allCategories = d.categories || []; allShops = d.shops || []; allPingtais = d.pingtais || [];
+                allMinPrice = d.min_price || 0; allMaxPrice = d.max_price || 0;
+                totalCount = d.total || 0; totalPages = Math.ceil(totalCount / pageLimit) || 1;
+                document.getElementById('filterTotal').textContent = `共 ${totalCount} 件商品`;
+            }
+        } catch(e) {}
+    }
+
+    async function loadProducts() {
+        if (isLoading) return; isLoading = true;
+        document.getElementById('productsGrid').innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;"><div class="load-more-spinner"></div></div>';
+        try {
+            let url = `/api/search/products?keyword=${encodeURIComponent(keyword)}&page=${currentPage}&limit=${pageLimit}`;
+            selectedShops.forEach(s => url += `&shops=${encodeURIComponent(s)}`);
+            selectedCategories.forEach(c => url += `&categories=${encodeURIComponent(c)}`);
+            selectedPingtais.forEach(p => url += `&pingtais=${encodeURIComponent(p)}`);
+            if (sortBy) url += `&order_by=${sortBy}&order_dir=${sortDir}`;
+            if (priceMin) url += `&price_min=${priceMin}`; if (priceMax) url += `&price_max=${priceMax}`;
+            const r = await fetch(url), d = await r.json();
+            if (d.success) {
+                totalCount = d.total || 0; totalPages = Math.ceil(totalCount / pageLimit) || 1;
+                document.getElementById('filterTotal').textContent = `共 ${totalCount} 件商品`;
+                d.products.length ? renderProducts(d.products) : document.getElementById('productsGrid').innerHTML = '<div class="no-result" style="grid-column:1/-1;">😕 没有找到相关商品</div>';
+                renderPagination(); window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        } catch(e) { document.getElementById('productsGrid').innerHTML = '<div class="no-result" style="grid-column:1/-1;">加载失败</div>'; }
+        isLoading = false;
+    }
+
+    function renderProducts(products) {
+        const g = document.getElementById('productsGrid'); g.innerHTML = '';
+        products.forEach(p => {
+            const c = document.createElement('div'); c.className = 'product-card';
+            c.onclick = () => window.open(`/item/${p.uid}`, '_blank');
+            const img = p.image || '', isSelf = p.pingtai === '自营', pc = isSelf ? 'self-operated' : 'third-party', pn = p.pingtai || '';
+            c.innerHTML = `<div class="product-image" style="background-image:url('${img}');${!img?'background:linear-gradient(135deg,#e0c3fc,#8ec5fc);':''}">${!img?'暂无图片':''}</div><div class="product-info"><div class="product-name">${esc(p.name)}</div><div class="product-price">¥${p.price}</div><div class="product-sales">👁 ${p.view_count||0} 次查看</div><div class="product-meta"><span class="product-shop" title="${esc(p.shop||'未知')}">${esc(p.shop||'未知')}</span>${pn?`<span class="product-platform ${pc}" title="${esc(pn)}">${esc(pn)}</span>`:''}</div></div>`;
+            g.appendChild(c);
+        });
+    }
+
+    function renderPagination() {
+        const c = document.getElementById('pagination');
+        if (totalPages <= 1) { c.innerHTML = ''; return; }
+        let h = `<button ${currentPage<=1?'disabled':''} onclick="goToPage(${currentPage-1})">上一页</button>`;
+        const s = Math.max(1, currentPage - 2), e = Math.min(totalPages, currentPage + 2);
+        if (s > 1) { h += `<button onclick="goToPage(1)">1</button>`; if (s > 2) h += '<span class="page-info">...</span>'; }
+        for (let i = s; i <= e; i++) h += `<button class="${i===currentPage?'active':''}" onclick="goToPage(${i})">${i}</button>`;
+        if (e < totalPages) { if (e < totalPages - 1) h += '<span class="page-info">...</span>'; h += `<button onclick="goToPage(${totalPages})">${totalPages}</button>`; }
+        h += `<button ${currentPage>=totalPages?'disabled':''} onclick="goToPage(${currentPage+1})">下一页</button><span class="page-info">${currentPage}/${totalPages}</span><input type="number" id="pageInput" placeholder="页码" min="1" max="${totalPages}"><button class="btn-go" onclick="goToInputPage()">跳转</button>`;
+        c.innerHTML = h;
+        const pi = document.getElementById('pageInput'); if (pi) pi.onkeydown = e => { if (e.key === 'Enter') goToInputPage(); };
+    }
+    function goToPage(p) { if (p < 1) p = 1; if (p > totalPages) p = totalPages; if (p !== currentPage) { currentPage = p; loadProducts(); } }
+    function goToInputPage() { const i = document.getElementById('pageInput'); if (i) { let p = parseInt(i.value); if (isNaN(p) || p < 1) p = 1; if (p > totalPages) p = totalPages; currentPage = p; loadProducts(); } }
+
+    function renderFilterTags() {
+        const c = document.getElementById('filterTags'); let h = '';
+        if (selectedCategories.length) { h += '<span style="font-size:12px;color:#999;">分类:</span>'; selectedCategories.forEach(x => h += `<span class="filter-tag">${esc(x)} <span class="remove-tag" data-type="category" data-value="${esc(x)}">✕</span></span>`); }
+        if (selectedShops.length) { h += '<span style="font-size:12px;color:#999;margin-left:8px;">店铺:</span>'; selectedShops.forEach(x => h += `<span class="filter-tag">${esc(x)} <span class="remove-tag" data-type="shop" data-value="${esc(x)}">✕</span></span>`); }
+        if (selectedPingtais.length) { h += '<span style="font-size:12px;color:#999;margin-left:8px;">平台:</span>'; selectedPingtais.forEach(x => h += `<span class="filter-tag">${esc(x)} <span class="remove-tag" data-type="pingtai" data-value="${esc(x)}">✕</span></span>`); }
+        if (priceMin || priceMax) { let t = priceMin && priceMax ? `¥${priceMin}-¥${priceMax}` : priceMin ? `≥¥${priceMin}` : `≤¥${priceMax}`; h += `<span style="font-size:12px;color:#999;margin-left:8px;">价格:</span><span class="filter-tag">${t} <span class="remove-tag" data-type="price">✕</span></span>`; }
+        if (sortBy) { const m = {'':'综合排序','created_at':'最新上架','price_asc':'价格从低到高','price_desc':'价格从高到低','view_count':'最多查看'}; const k = sortBy === 'price' ? (sortDir === 'ASC' ? 'price_asc' : 'price_desc') : sortBy; h += `<span style="font-size:12px;color:#999;margin-left:8px;">排序:</span><span class="filter-tag">${m[k]||k} <span class="remove-tag" data-type="sort">✕</span></span>`; }
+        if (h) h += '<button class="clear-all-filters">清除全部</button>';
+        c.innerHTML = h;
+        c.querySelectorAll('.remove-tag').forEach(b => { b.onclick = () => { const t = b.getAttribute('data-type'), v = b.getAttribute('data-value'); if (t === 'category') selectedCategories = selectedCategories.filter(x => x !== v); else if (t === 'shop') selectedShops = selectedShops.filter(x => x !== v); else if (t === 'pingtai') selectedPingtais = selectedPingtais.filter(x => x !== v); else if (t === 'price') { priceMin = ''; priceMax = ''; } else if (t === 'sort') { sortBy = ''; sortDir = 'DESC'; } currentPage = 1; renderFilterTags(); updateFilterBtns(); loadProducts(); loadFilters(); }; });
+        const cb = c.querySelector('.clear-all-filters'); if (cb) cb.onclick = () => { selectedCategories = []; selectedShops = []; selectedPingtais = []; priceMin = ''; priceMax = ''; sortBy = ''; sortDir = 'DESC'; currentPage = 1; renderFilterTags(); updateFilterBtns(); loadProducts(); loadFilters(); };
+        updateFilterBtns();
+        const sb = document.querySelector('[data-filter="sort"]'); if (sb) { const m = {'':'📊 综合排序','created_at':'📊 最新上架','price_asc':'📊 价格从低到高','price_desc':'📊 价格从高到低','view_count':'📊 最多查看'}; const k = sortBy === 'price' ? (sortDir === 'ASC' ? 'price_asc' : 'price_desc') : sortBy; sb.textContent = m[k] || '📊 排序'; }
+    }
+    function updateFilterBtns() {
+        document.querySelectorAll('.filter-btn').forEach(b => {
+            const t = b.getAttribute('data-filter');
+            if (t === 'category') b.classList.toggle('active', selectedCategories.length > 0);
+            else if (t === 'shop') b.classList.toggle('active', selectedShops.length > 0);
+            else if (t === 'pingtai') b.classList.toggle('active', selectedPingtais.length > 0);
+            else if (t === 'price') b.classList.toggle('active', !!(priceMin || priceMax));
+            else if (t === 'sort') b.classList.toggle('active', !!sortBy);
+        });
+    }
+
+    function openFilterModal(type) {
+        const old = document.querySelector('.filter-modal-overlay'); if (old) old.remove();
+        const o = document.createElement('div'); o.className = 'filter-modal-overlay';
+        let title = '', body = '';
+        if (type === 'category') { title = '📂 选择分类'; body = allCategories.map(c => `<div class="filter-checkbox-item" data-value="${esc(c)}"><input type="checkbox" ${selectedCategories.includes(c)?'checked':''}><label>${esc(c)}</label></div>`).join(''); }
+        else if (type === 'shop') { title = '🏪 选择店铺'; body = allShops.map(s => `<div class="filter-checkbox-item" data-value="${esc(s)}"><input type="checkbox" ${selectedShops.includes(s)?'checked':''}><label>${esc(s)}</label></div>`).join(''); }
+        else if (type === 'pingtai') { title = '🏷️ 选择平台'; body = allPingtais.map(p => `<div class="filter-checkbox-item" data-value="${esc(p)}"><input type="checkbox" ${selectedPingtais.includes(p)?'checked':''}><label>${esc(p)}</label></div>`).join(''); }
+        else if (type === 'price') { title = '💰 价格筛选'; body = `<div class="price-input-group"><input type="number" id="priceMinInput" placeholder="最低价" value="${priceMin}" min="0" step="0.01"><span>—</span><input type="number" id="priceMaxInput" placeholder="最高价" value="${priceMax}" min="0" step="0.01"></div><p class="price-hint">当前范围：¥${allMinPrice}-¥${allMaxPrice}</p>`; }
+        else if (type === 'sort') { title = '📊 排序方式'; body = `<div style="display:flex;flex-direction:column;gap:8px;"><label style="display:flex;align-items:center;gap:8px;padding:8px;cursor:pointer;"><input type="radio" name="sortBy" value="" ${!sortBy?'checked':''}> 综合排序</label><label style="display:flex;align-items:center;gap:8px;padding:8px;cursor:pointer;"><input type="radio" name="sortBy" value="created_at" ${sortBy==='created_at'?'checked':''}> 最新上架</label><label style="display:flex;align-items:center;gap:8px;padding:8px;cursor:pointer;"><input type="radio" name="sortBy" value="price_asc" ${sortBy==='price'&&sortDir==='ASC'?'checked':''}> 价格从低到高</label><label style="display:flex;align-items:center;gap:8px;padding:8px;cursor:pointer;"><input type="radio" name="sortBy" value="price_desc" ${sortBy==='price'&&sortDir==='DESC'?'checked':''}> 价格从高到低</label><label style="display:flex;align-items:center;gap:8px;padding:8px;cursor:pointer;"><input type="radio" name="sortBy" value="view_count" ${sortBy==='view_count'?'checked':''}> 最多查看</label></div>`; }
+        o.innerHTML = `<div class="filter-modal"><div class="filter-modal-header"><h3>${title}</h3><button class="filter-modal-close">✕</button></div><div class="filter-modal-body">${body}</div><div class="filter-modal-footer">${type!=='price'&&type!=='sort'?`<button class="btn-select-all">全选</button><button class="btn-deselect-all">全不选</button><button class="btn-invert">反选</button><button class="btn-reset">重置</button>`:`<button class="btn-reset">重置</button>`}<button class="btn-save">保存</button></div></div>`;
+        document.body.appendChild(o);
+        o.querySelector('.filter-modal-close').onclick = () => o.remove();
+        o.onclick = e => { if (e.target === o) o.remove(); };
+        o.querySelectorAll('.filter-checkbox-item').forEach(item => { item.onclick = () => { const cb = item.querySelector('input'); cb.checked = !cb.checked; }; });
+        o.querySelector('.btn-save').onclick = () => {
+            if (type === 'category') selectedCategories = Array.from(o.querySelectorAll('input:checked')).map(cb => cb.closest('.filter-checkbox-item').getAttribute('data-value'));
+            else if (type === 'shop') selectedShops = Array.from(o.querySelectorAll('input:checked')).map(cb => cb.closest('.filter-checkbox-item').getAttribute('data-value'));
+            else if (type === 'pingtai') selectedPingtais = Array.from(o.querySelectorAll('input:checked')).map(cb => cb.closest('.filter-checkbox-item').getAttribute('data-value'));
+            else if (type === 'price') { priceMin = o.querySelector('#priceMinInput').value; priceMax = o.querySelector('#priceMaxInput').value; }
+            else if (type === 'sort') { const s = o.querySelector('input[name="sortBy"]:checked'); if (s) { const v = s.value; if (v === 'price_asc') { sortBy = 'price'; sortDir = 'ASC'; } else if (v === 'price_desc') { sortBy = 'price'; sortDir = 'DESC'; } else if (v === '') { sortBy = ''; sortDir = 'DESC'; } else { sortBy = v; sortDir = 'DESC'; } } }
+            o.remove(); currentPage = 1; renderFilterTags(); loadProducts(); loadFilters();
+        };
+        if (type !== 'price' && type !== 'sort') {
+            const gcb = () => o.querySelectorAll('input[type="checkbox"]');
+            o.querySelector('.btn-select-all').onclick = () => gcb().forEach(cb => cb.checked = true);
+            o.querySelector('.btn-deselect-all').onclick = () => gcb().forEach(cb => cb.checked = false);
+            o.querySelector('.btn-invert').onclick = () => gcb().forEach(cb => cb.checked = !cb.checked);
+            o.querySelector('.btn-reset').onclick = () => gcb().forEach(cb => { const v = cb.closest('.filter-checkbox-item').getAttribute('data-value'); cb.checked = type === 'category' ? selectedCategories.includes(v) : type === 'shop' ? selectedShops.includes(v) : selectedPingtais.includes(v); });
+        } else if (type === 'price') { o.querySelector('.btn-reset').onclick = () => { o.querySelector('#priceMinInput').value = priceMin; o.querySelector('#priceMaxInput').value = priceMax; }; }
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(b => b.onclick = () => openFilterModal(b.getAttribute('data-filter')));
+
+    function esc(t) { if (!t) return ''; const m = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }; return t.replace(/[&<>"']/g, c => m[c]); }
+    function escapeHtml(t) { return esc(t); }
+
+    loadUserInfo(); loadFilters().then(() => { renderFilterTags(); loadProducts(); });
+</script>
+</body>
+</html>

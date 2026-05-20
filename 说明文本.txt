@@ -1,0 +1,17 @@
+运行需要安装go环境
+
+启动指令
+go mod tidy
+go run main.go
+
+启动前要配置数据库参数
+全局搜索	dsn := "root:123456@tcp(127.0.0.1:3306)/sheji?charset=utf8mb4&parseTime=True&loc=Local"
+
+"账号:密码@tcp(ip:端口号)/数据库名?charset=utf8mb4&parseTime=True&loc=Local"
+
+启动后首页为空属于正常现象，因为数据库没有商品，可以手动添加商品，在个人中心，我的商品处添加
+
+添加需要管理员审核，管理员可以新注册个账号，第一个管理员需要到数据库的users表中的role字段从user改成admin
+
+管理员从登录页面转跳到管理员后台
+

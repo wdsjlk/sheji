@@ -1,0 +1,298 @@
+//package main
+//
+//import (
+//	"encoding/json"
+//	"fmt"
+//	"strconv"
+//	"strings"
+//	"time"
+//
+//	"github.com/go-rod/rod"
+//)
+//
+//var u = "ws://localhost:9222/devtools/browser/c33b44bc-74e4-4bd8-91e2-640b399823bc"
+//var browser *rod.Browser = rod.New().NoDefaultDevice().ControlURL(u).MustConnect()
+//
+//var idchan = make(chan string, 100000)
+//
+//func jdurl(idchan chan string) {
+//	for {
+//		var p Product
+//		fmt.Println("jdurl开始")
+//		id := <-idchan
+//
+//		url := fmt.Sprint("https://item.jd.com/", id, ".html")
+//		page := browser.MustPage()
+//		err := page.Navigate(url)
+//		if err != nil {
+//			fmt.Println("jdurl-->page.Navigate(url),err:", err)
+//			continue
+//		}
+//
+//		//抓名字
+//		name := page.MustElement("#root > div > div.page-container > div.page-content > div.page-content-main > div.page-content-right > div > div.page-right-information > div.page-right-content > div.page-right-skuname > div > div > span.sku-title-text > span.sku-title-name").MustText()
+//		fmt.Println(name)
+//
+//		//抓店铺名
+//		shop := page.MustElement("#searchBar-root > div._scoped_14hjk_2 > div.base > div.top-shop-info > div.top-name-tag > div.top-name").MustText()
+//		fmt.Println(shop)
+//
+//		//抓主图
+//		var image string
+//		image1, err := page.Element("#root > div > div.page-container > div.page-content > div.page-content-main > div.page-content-left.preview-wrap > div > div._gallery_116km_1 > div.image-carousel.vertical.thumbnails > div.image-carousel-content > div > div:nth-child(2) > img")
+//		if err != nil {
+//
+//			fmt.Println("问题不大jdurl-->page.Element,err:", err)
+//			image2, err := page.Element("#root > div > div.page-container > div.page-content > div.page-content-main > div.page-content-left.preview-wrap > div > div._gallery_116km_1 > div.image-carousel.vertical.thumbnails > div.image-carousel-content > div > div.item.current > img.image")
+//			if err != nil {
+//
+//				fmt.Println("jdurl-->page.Element，err:", err)
+//				continue
+//			} else {
+//				ptrImage2, _ := image2.Attribute("src")
+//				image = *ptrImage2
+//			}
+//		} else {
+//			ptrImage1, _ := image1.Attribute("src")
+//			image = *ptrImage1
+//		}
+//		image = strings.ReplaceAll(image, "s228x228", "s1440x1440")
+//		fmt.Println("image:", image)
+//
+//		//抓图
+//		var images []string
+//		images = append(images, image)
+//		for i := 3; ; i++ {
+//			strText := fmt.Sprintf("#root > div > div.page-container > div.page-content > div.page-content-main > div.page-content-left.preview-wrap > div > div._gallery_116km_1 > div.image-carousel.vertical.thumbnails > div.image-carousel-content > div > div:nth-child(%d) > img", i)
+//			has, imagez, err := page.Has(strText)
+//			if err != nil {
+//				fmt.Println("jdurl-->page.Has(strText),err:", err)
+//				break
+//			}
+//			if !has {
+//				fmt.Println("jdurl-->page.Element(strText),err:", err)
+//				break
+//			} else {
+//				ptrImage, _ := imagez.Attribute("src")
+//				*ptrImage = strings.ReplaceAll(*ptrImage, "s228x228", "s1440x1440")
+//				images = append(images, *ptrImage)
+//			}
+//		}
+//		fmt.Println("images", images)
+//
+//		//抓价格
+//		strPrice := page.MustElement("#root > div > div.page-container > div.page-content > div.page-content-main > div.page-content-right > div > div.page-right-information > div.page-right-content > div.page-right-sticky-floor > div.page-right-price > div > span.product-price--main > span.product-price--value").MustText()
+//		price, err := strconv.ParseFloat(strPrice, 64)
+//		if err != nil {
+//			fmt.Println("jdurl-->strconv.Atoi(strPrice),err:", err)
+//			continue
+//		}
+//		fmt.Println(price)
+//
+//		//抓分类
+//
+//		categorys := page.MustElement("#root > div > div.page-container > div.crumb").MustText()
+//		categorys = strings.ReplaceAll(categorys, "\n", "")
+//		category := strings.Split(categorys, ">")
+//		fmt.Println(category)
+//
+//		//保存商品
+//		p.Uid = id
+//		p.Name = name
+//		p.Shop = shop
+//		p.Image = image
+//		p.Images, err = json.Marshal(images)
+//		if err != nil {
+//			fmt.Println("jdurl-->json.Marshal(images) err:", err)
+//			continue
+//		}
+//		p.Price = price
+//		p.PriceTime = time.Now()
+//		p.Pingtai = "京东"
+//		p.Url = url
+//		err = ProductAdd(db, &p)
+//		if err != nil {
+//			fmt.Println("jdurl-->ProductAdd.err:", err)
+//			continue
+//		}
+//
+//		//保存分类
+//		err = AddProductCategories(db, id, category)
+//		if err != nil {
+//			fmt.Println("jdurl-->AddProductCategories,err:", err)
+//			continue
+//		}
+//
+//		time.Sleep(15 * time.Second)
+//		err = page.Close()
+//		if err != nil {
+//			fmt.Println("jdurl-->page.Close.err:", err)
+//		}
+//		fmt.Println("完成")
+//		time.Sleep(15 * time.Second)
+//	}
+//}
+//
+//func jdsearch(keyword string) {
+//	uids := make([]string, 0)
+//	fmt.Println("jdurl开始")
+//	url := fmt.Sprint("https://www.jd.com/")
+//	page := browser.MustPage()
+//	err := page.Navigate(url)
+//	if err != nil {
+//		fmt.Println("jdsearch-->page.Navigate(url),err:", err)
+//		return
+//	}
+//	page.MustElement("#search > div.search-m > div.form.include_jingyan.searchbar-react-root > div > div > div.jd_pc_search_bar_react_search_box > input").MustInput(keyword)
+//
+//	//等待广告结束
+//	time.Sleep(5 * time.Second)
+//
+//	page.MustElement("#search > div.search-m > div.form.include_jingyan.searchbar-react-root > div > div > div.jd_pc_search_bar_react_search_box > div.jd_pc_search_bar_react_search_btn_wrap > button").MustClick()
+//	//						  #search > div.search-m > div.form.include_jingyan.searchbar-react-root > div > div > div.jd_pc_search_bar_react_search_box > div.jd_pc_search_bar_react_search_btn_wrap > button
+//	count, err := strconv.Atoi(page.MustElement("#searchCenter > div > div > div._box-bar_2mb37_24 > div._box-bar-right_2mb37_42._box-bar-right-open_2mb37_42 > div._quick-result_1cppn_1 > span:nth-child(4)").MustText())
+//	if err != nil {
+//		fmt.Println("jdsearch-->strconv.Atoi(page.MustElement(,err:", err)
+//		return
+//	}
+//
+//	//for i := 1; i <= count; i++ {
+//	for i := 1; i <= count; i++ {
+//
+//		for n := 2; ; n++ {
+//
+//			strText := fmt.Sprintf("#searchCenter > div > div > div._wrapper_bryc4_17 > div._goodsContainer-box_bryc4_2 > div > div:nth-child(%d)", n)
+//
+//			var Euid *rod.Element
+//			if n == 2 {
+//				Euid = page.MustElement("#searchCenter > div > div > div._wrapper_bryc4_17 > div._goodsContainer-box_bryc4_2 > div > div:nth-child(2)")
+//			} else {
+//				var has bool
+//				has, Euid, err = page.Has(strText)
+//				if !has {
+//					break
+//				}
+//
+//				if err != nil {
+//					break
+//				}
+//			}
+//
+//			ptruid, err := Euid.Attribute("data-sku")
+//
+//			if err == nil {
+//				if ptruid != nil {
+//					uid := *ptruid
+//					_, _ = CheckAndCreateProduct(uid)
+//					uids = append(uids, uid)
+//					fmt.Println("uid", uid)
+//				} else {
+//					continue
+//				}
+//
+//			} else {
+//				continue
+//			}
+//
+//		}
+//		if i != count {
+//			time.Sleep(150 * time.Second)
+//			page.MustElement("#searchCenter > div > div > div._box-bar_2mb37_24 > div._box-bar-right_2mb37_42._box-bar-right-open_2mb37_42 > div._quick-result_1cppn_1 > span:nth-child(5)").MustClick()
+//
+//		}
+//
+//	}
+//	err = page.Close()
+//	if err != nil {
+//		fmt.Println("jdsearch-->page.Close.err:", err)
+//	}
+//
+//	KeywordProductid[keyword] = uids
+//
+//	return
+//}
+//
+////page := browser.MustPage("https://search.jd.com/Search?keyword=%E5%B0%8F%E8%9B%8B%E7%B3%95&enc=utf-8")
+////defer page.MustClose()
+//////page.MustElement("#key").MustInput("小蛋糕").MustElement(".button").MustClick()
+////page.MustWaitLoad()
+////time.Sleep(3 * time.Second)
+////
+////for i := 1; i < 10; i++ {
+////	a := "#searchCenter > div > div > div._wrapper_1p2ae_10 > div._goodsContainer_1p2ae_1.plugin_goodsContainer > div:nth-child(" + strconv.Itoa(i) + ")"
+////	biaoti := a + " div > div._wrapper_8g5fc_1"
+////	jiage := a + " > div > div._info_w_m4nd3_56 > div > div._container_d0rf6_2 > span._price_d0rf6_14"
+////
+////	biao := page.MustElement(biaoti)
+////	jia := page.MustElement(jiage)
+////	shu1, _ := biao.Attribute("title")
+////	fmt.Println(*shu1)
+////	shu2 := jia.MustText()
+////	shu2 = strings.Replace(shu2, "\n", "", -1)
+////	shu2 = strings.Replace(shu2, " ", "", -1)
+////	fmt.Println(shu2)
+////
+////}
+////time.Sleep(3 * time.Second)
+//
+////for i := 0; i < 50; i++ {
+////	page.MustEval(`() => {
+////        // 随机滚动距离，更像真人
+////        const scrollDistance = 400 + Math.random() * 200;
+////        window.scrollBy({
+////            top: scrollDistance,
+////            behavior: 'smooth'
+////        });
+////    }`)
+////	time.Sleep(200 * time.Millisecond) // 等待加载
+////
+////	// 检查图片是否加载出来
+////	if page.MustHas("#detail-main > div > div > img:nth-child(1)") {
+////		fmt.Println("找到图片了！")
+////		break
+////	}
+////}
+//////#detail-main > div > div > img:nth-child(4)
+////a := page.MustElement("#detail-main > div > div > img:nth-child()")
+////b, _ := a.Attribute("src")
+////fmt.Println(*b)
+//
+////time.Sleep(100 * time.Second)
+//
+////wg := sync.WaitGroup{}
+////wg.Add(1)
+////go func() {
+////	defer func() {
+////		if r := recover(); r != nil {
+////			fmt.Println("图片获取完成")
+////			wg.Done()
+////		}
+////	}()
+////	a := page.Timeout(5 * time.Second).MustElement("#main-image > div > div.image-carousel.vertical.thumbnails > div.image-carousel-content > div > div.item.current > img")
+////	b, _ := a.Attribute("src")
+////	*b = strings.Replace(*b, "228x228", "1440x1440", -1)
+////	browser.MustPage(*b)
+////	for i := 2; i < 100; i++ {
+////		a := page.Timeout(1 * time.Second).MustElement("#main-image > div > div.image-carousel.vertical.thumbnails > div.image-carousel-content > div > div:nth-child(" + strconv.Itoa(i) + ") > img")
+////		b, _ := a.Attribute("src")
+////		*b = strings.Replace(*b, "228x228", "1440x1440", -1)
+////		browser.MustPage(*b)
+////	}
+////}()
+////wg.Wait()
+//
+////a := page.MustElement("#main-image > div > div.image-carousel.vertical.thumbnails > div.image-carousel-content > div > div:nth-child(1) > img")
+////fmt.Println(a.MustText())
+//
+////ctx, cancel := context.WithCancel(context.Background())
+////time.Sleep(100 * time.Second)
+////}
+//
+////page.MustElement("#detail-main > div > div > p:nth-child(1) > img:nth-child(1)")
+////#detail-main > div > div > p:nth-child(1) > img:nth-child(1)
+////#detail-main > div > div > p:nth-child(1) > img:nth-child(2)
+//
+////#searchCenter > div > div > div._wrapper_1p2ae_10 > div._goodsContainer_1p2ae_1.plugin_goodsContainer > div:nth-child(1)
+////#searchCenter > div > div > div._wrapper_1p2ae_10 > div._goodsContainer_1p2ae_1.plugin_goodsContainer > div:nth-child(1) > div > div._wrapper_8g5fc_1
+////#searchCenter > div > div > div._wrapper_1p2ae_10 > div._goodsContainer_1p2ae_1.plugin_goodsContainer > div:nth-child(1) > div > div._wrapper_8g5fc_1 > img
+////#searchCenter > div > div > div._wrapper_1p2ae_10 > div._goodsContainer_1p2ae_1.plugin_goodsContainer > div:nth-child(1) > div > div._info_w_m4nd3_56 > div > div._container_d0rf6_2 > span._price_d0rf6_14
